@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node tools/scout/dist/scout.mjs:*)",
+      "Bash(python3 tools/cv/render.py:*)",
+      "Bash(python tools/cv/render.py:*)",
+      "Bash(python3 tools/tracker/tracker.py:*)",
+      "Bash(python tools/tracker/tracker.py:*)",
+      "Bash(python3 tools/tracker/sheet_spec.py:*)",
+      "Bash(python tools/tracker/sheet_spec.py:*)",
+      "Bash(pdftoppm:*)",
+      "Read(me/**)",
+      "Edit(me/**)",
+      "Write(me/**)"
+    ],
+    "deny": [
+      "WebFetch(domain:linkedin.com)",
+      "WebFetch(domain:www.linkedin.com)",
+      "Bash(git push --force:*)"
+    ]
+  }
+}

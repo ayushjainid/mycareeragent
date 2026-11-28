@@ -1,0 +1,15 @@
+# Your data never goes into the public framework repo. To keep it in git, use a private copy of this
+# repo (GitHub "Use this template" -> private) and delete the next line there.
+me/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+out/
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+.pytest_cache/
+*.tmp

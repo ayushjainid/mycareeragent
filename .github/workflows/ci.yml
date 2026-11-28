@@ -1,0 +1,30 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: tools/scout/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Scout (typecheck, tests, bundle up to date)
+        working-directory: tools/scout
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          git diff --exit-code -- dist/scout.mjs || (echo "dist/scout.mjs is stale: run npm run build and commit it" && exit 1)
+      - name: Python tools and framework checks
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q tests
+      - name: No personal data committed
+        run: |
+          if git ls-files | grep -E '^me/' ; then echo "me/ must not be committed to the framework repo"; exit 1; fi

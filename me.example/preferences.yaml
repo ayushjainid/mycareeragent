@@ -1,0 +1,31 @@
+# What to look for. /scout uses the hard filters; /rank weighs the rest.
+
+roles:                      # titles or families, most wanted first
+  - Forward Deployed Engineer
+  - Applied AI Engineer
+  - Senior Software Engineer
+seniority: [senior, staff]
+exclude_titles: [intern, junior, sales, recruiter]
+
+countries: [US]             # any of US, GB, IE, CA, IT
+cities: []                  # empty means anywhere in those countries
+remote: preferred           # required | preferred | any | onsite-ok
+travel_max_pct: 40
+
+pay:
+  currency: USD
+  base_min: 200000
+  total_target: 300000
+
+needs_sponsorship: true     # true hides roles whose posting excludes visa holders
+min_sponsor_filings: 1      # US: employer must have filed at least this many H-1B petitions (0 to disable)
+
+companies:
+  prefer: []                # names to boost
+  avoid: []                 # names to skip entirely
+  stages: [late-stage startup, ai-native, big tech]
+
+sources:                    # where /scout looks
+  freehire: true            # freehire.me public API (aggregated, includes many big employers)
+  boards: true              # company job boards listed in me/companies.csv and data/companies.csv
+  days: 3                   # only jobs posted in the last N days

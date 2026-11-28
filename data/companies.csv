@@ -1,0 +1,84 @@
+name,ats_vendor,ats_board,domain,ats_region,aliases
+Stripe,greenhouse,stripe,stripe.com,,Stripe Inc;Stripe Payments Europe Limited;Stripe Technology Europe Limited;Stripe Technology Company Limited
+Databricks,greenhouse,databricks,databricks.com,,Databricks Inc
+Datadog,greenhouse,datadog,datadoghq.com,,Datadog Inc;Datadog Ireland Limited
+Intercom,greenhouse,intercom,intercom.com,,Intercom Inc;Intercom R&D Unlimited Company
+Cloudflare,greenhouse,cloudflare,cloudflare.com,,Cloudflare Inc
+Airbnb,greenhouse,airbnb,airbnb.com,,Airbnb Inc;Airbnb Ireland UC
+Coinbase,greenhouse,coinbase,coinbase.com,,Coinbase Inc;Coinbase Europe Limited
+Notion,ashby,notion,notion.so,,Notion Labs Inc
+Ramp,ashby,ramp,ramp.com,,Ramp Business Corporation
+Figma,greenhouse,figma,figma.com,,Figma Inc
+Anthropic,greenhouse,anthropic,anthropic.com,,Anthropic PBC
+Squarespace,greenhouse,squarespace,squarespace.com,,Squarespace Inc;Squarespace Ireland Limited
+Toast,greenhouse,toast,toasttab.com,,Toast Inc;Toast Ireland Limited
+Robinhood,greenhouse,robinhood,robinhood.com,,Robinhood Markets Inc;Robinhood Financial LLC
+MongoDB,greenhouse,mongodb,mongodb.com,,MongoDB Inc;MongoDB Limited
+Satispay,ashby,satispay,satispay.com,,Satispay S.p.A.;Satispay SpA
+Scalapay,greenhouse,scalapaysrl,scalapay.com,,Scalapay S.r.l.;Scalapay Srl
+Amazon,amazon,amazon,amazon.jobs,,"Amazon.com Services LLC;Amazon Web Services, Inc.;Amazon Development Center U.S., Inc.;Amazon Data Services, Inc.;Amazon Dev Center U.S., Inc.;Amazon Development Centre Ireland Limited;Amazon Web Services EMEA SARL;Amazon Data Services Ireland Limited;Amazon Ireland Support Services Limited;Amazon Advertising LLC;Amazon Payments, Inc.;Amazon Kuiper Manufacturing Enterprises LLC;Amazon Data Services Canada, Inc.;Amazon Development Centre Canada ULC;Amazon Web Services Canada, Inc.;Amazon UK Services Ltd.;Amazon Development Centre (London) Limited;Amazon Web Services UK Limited;Amazon Italia Services S.r.l."
+Microsoft,eightfold,apply.careers.microsoft.com|microsoft.com,microsoft.com,,Microsoft Corporation;Microsoft Ireland Research Unlimited Company;Microsoft Ireland Operations Limited;Microsoft Canada Inc.;Microsoft Limited;Microsoft Research Limited
+JPMorgan Chase,oracle,jpmc.fa.oraclecloud.com|CX_1001,jpmorganchase.com,,"JPMorgan Chase & Co.;J.P. Morgan SE;JP MORGAN CHASE & CO.;JPMorgan Chase Bank, N.A.;J.P. Morgan Securities LLC;J.P. Morgan Services India;J.P. Morgan Securities plc"
+Netflix,eightfold,explore.jobs.netflix.net|netflix.com,netflix.com,,"Netflix, Inc.;Netflix Global, LLC"
+Walmart,workday,walmart.wd5.myworkdayjobs.com/WalmartExternal,walmart.com,,"WAL-MART ASSOCIATES, INC.;Walmart Inc.;Wal-Mart Stores, Inc."
+Oracle,oracle,eeho.fa.us2.oraclecloud.com|CX_45001,oracle.com,,"Oracle America, Inc.;Oracle Financial Services Software, Inc.;Oracle EMEA Limited;Oracle Canada ULC;Oracle Corporation UK Limited"
+Goldman Sachs,oracle,hdpc.fa.us2.oraclecloud.com|LateralHiring,goldmansachs.com,,Goldman Sachs & Co. LLC;Goldman Sachs Services LLC;Goldman Sachs Bank USA;Goldman Sachs International;Goldman Sachs Bank Europe SE
+Morgan Stanley,eightfold,morganstanley.eightfold.ai|morganstanley.com,morganstanley.com,,"Morgan Stanley Services Group, Inc.;Morgan Stanley & Co., LLC;Morgan Stanley Smith Barney LLC;Morgan Stanley Services Canada Corp;Morgan Stanley Bank, N.A.;Morgan Stanley Investment Management Inc.;Morgan Stanley & Co. International plc;Morgan Stanley UK Limited"
+Qualcomm,eightfold,careers.qualcomm.com|qualcomm.com,qualcomm.com,,"Qualcomm Technologies, Inc.;Qualcomm Innovation Center, Inc.;Qualcomm Incorporated;Qualcomm Technologies International, Ltd."
+PayPal,eightfold,paypal.eightfold.ai|paypal.com,paypal.com,,"PayPal, Inc.;PayPal Data Services, Inc.;PayPal Europe S.a.r.l. et Cie, S.C.A.;PayPal Canada Co."
+HP,eightfold,hp.eightfold.ai|hp.com,hp.com,,HP Inc.;HP Inc UK Limited;HP Canada Co.
+NVIDIA,workday,nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite,,,NVIDIA Corporation;NVIDIA Ireland Limited
+Salesforce,workday,salesforce.wd12.myworkdayjobs.com/External_Career_Site,,,"Salesforce, Inc.;Salesforce.com Canada Corp.;Salesforce.com Inc;Salesforce UK Limited;Salesforce Ireland Limited"
+Intel,workday,intel.wd1.myworkdayjobs.com/External,,,Intel Corporation;Intel Ireland Limited;Intel Corporation (UK) Limited
+Workday,workday,workday.wd5.myworkdayjobs.com/Workday,,,"Workday, Inc.;Workday Limited"
+BlackRock,workday,blackrock.wd1.myworkdayjobs.com/BlackRock_Professional,,,"BlackRock Financial Management, Inc.;BlackRock Corporation US, Inc.;BlackRock Investment Management, LLC.;BlackRock Investment Management (UK) Limited"
+Red Hat,workday,redhat.wd5.myworkdayjobs.com/jobs,,,"Red Hat, LLC;Red Hat Limited"
+Nike,workday,nike.wd1.myworkdayjobs.com/nke,,,"NIKE, Inc.;NIKE USA Inc.;NIKE RETAIL SERVICES INC"
+Analog Devices,workday,analogdevices.wd1.myworkdayjobs.com/External,,,"Analog Devices, Inc.;Analog Devices International Unlimited Company"
+Motorola Solutions,workday,motorolasolutions.wd5.myworkdayjobs.com/Careers,,,"Motorola Solutions, Inc.;Motorola Solutions Ireland Ltd."
+Bristol Myers Squibb,workday,bristolmyerssquibb.wd5.myworkdayjobs.com/BMS,,,Bristol-Myers Squibb Company
+Target,workday,target.wd5.myworkdayjobs.com/targetcareers,,,"Target Enterprise, Inc.;Target Corporation"
+Citi,sitemap,https://jobs.citi.com/sitemap.xml|/job/,citi.com,,"Citibank, N.A.;Citigroup Global Markets Inc.;Citicorp Credit Services, Inc. (USA);Citibank Europe Public Limited Company;Citi Canada Technology Services ULC;Citigroup Technology, Inc."
+UnitedHealth Group,sitemap,https://careers.unitedhealthgroup.com/sitemap.xml|/job/,unitedhealthgroup.com,,"UnitedHealth Group Incorporated;Optum Services, Inc.;Optum Services (Ireland) Limited;UnitedHealthcare Services, Inc.;Optum, Inc.;Optum Technology, Inc."
+Charter Communications,sitemap,https://jobs.spectrum.com/sitemap.xml|/job/,spectrum.com,,"Charter Communications, Inc.;Charter Communications Operating, LLC"
+Charles Schwab,sitemap,https://www.schwabjobs.com/sitemap.xml|/job,schwab.com,,"Charles Schwab & Company, Inc.;Charles Schwab & Co., Inc.;The Charles Schwab Corporation"
+Elevance Health,sitemap,https://careers.elevancehealth.com/sitemap.xml|/job,elevancehealth.com,,"The Elevance Health Companies, Inc.;Elevance Health, Inc.;Carelon Global Solutions"
+T-Mobile,sitemap,https://careers.t-mobile.com/sitemap.xml|/job,t-mobile.com,,"T-Mobile USA, Inc."
+U.S. Bank,sitemap,https://careers.usbank.com/sitemap.xml|/job,usbank.com,,U.S. Bank National Association;U.S. Bancorp
+Cisco,sitemap,https://careers.cisco.com/sitemap.xml|/job,cisco.com,,"Cisco Systems, Inc.;Cisco Systems Canada Co.;Cisco International Limited"
+EY,sitemap,https://careers.ey.com/sitemap.xml|/job/,ey.com,,Ernst & Young U.S. LLP;Ernst & Young;Ernst & Young LLP;Ernst & Young Business Services Limited;EY Global Services Limited
+eBay,sitemap,https://jobs.ebayinc.com/sitemap.xml|/job,ebayinc.com,,eBay Inc.;eBay Canada Limited
+Palo Alto Networks,sitemap,https://jobs.paloaltonetworks.com/sitemap.xml|/job,paloaltonetworks.com,,"Palo Alto Networks, Inc."
+Hewlett Packard Enterprise,sitemap,https://careers.hpe.com/sitemap.xml|/job,hpe.com,,Hewlett Packard Enterprise Company;Hewlett Packard Enterprise Ireland Limited
+Fiserv,sitemap,https://www.careers.fiserv.com/sitemap.xml|/job,fiserv.com,,"Fiserv Solutions, LLC;Fiserv, Inc."
+FIS,sitemap,https://careers.fisglobal.com/sitemap.xml|/job,fisglobal.com,,"FIS Management Services, LLC;Fidelity National Information Services, Inc."
+Intuit,sitemap,https://jobs.intuit.com/sitemap.xml|/job,intuit.com,,Intuit Inc.;Intuit Canada ULC
+Expedia Group,sitemap,https://careers.expediagroup.com/sitemap.xml|/job,expediagroup.com,,"Expedia, Inc.;Expedia Group, Inc."
+AMD,sitemap,https://careers.amd.com/sitemap.xml|/jobs/,amd.com,,"Advanced Micro Devices, Inc.;ATI Technologies ULC;Advanced Micro Devices (Ireland) Limited"
+HCLTech,sitemap,https://careers.hcltech.com/sitemap.xml|/job/,hcltech.com,,HCL America Inc;HCL (Ireland) Information Systems Limited;HCL Technologies Limited;HCL Canada Inc.
+Wipro,sitemap,https://careers.wipro.com/sitemap.xml|/job/,wipro.com,,Wipro Limited;Wipro LLC
+Capgemini,sitemap,https://careers.capgemini.com/sitemap.xml|/job/,capgemini.com,,"Capgemini America, Inc.;Capgemini Ireland Limited;Capgemini Solutions Canada Inc.;Capgemini Canada;Capgemini UK plc"
+Capital One,sitemap,https://www.capitalonecareers.com/sitemap.xml|/job/,capitalone.com,,"Capital One Services, LLC;Capital One, N.A.;Capital One, National Association"
+Adobe,sitemap,https://careers.adobe.com/sitemap.xml|/job,adobe.com,,Adobe Inc.;Adobe Systems Software Ireland Limited
+Mastercard,sitemap,https://careers.mastercard.com/sitemap.xml|/job,mastercard.com,,MasterCard International Incorporated;Mastercard Technologies LLC;MasterCard Ireland Limited
+Bank of America,sitemap,https://careers.bankofamerica.com/sitemap.xml|/job,bankofamerica.com,,"Bank of America N.A.;Bank of America, N.A.;BofA Securities, Inc."
+DoorDash,greenhouse,doordashusa,doordash.com,,"DoorDash, Inc.;DoorDash Technologies Canada Inc."
+Ford,oracle,efds.fa.em5.oraclecloud.com|CX_1,ford.com,,"FORD MOTOR COMPANY;Ford Motor Company of Canada, Limited"
+CVS Health,sitemap,https://jobs.cvshealth.com/sitemap.xml|/job/,cvshealth.com,,"CVS Pharmacy, Inc.;CVS Shared Services Resources LLC;CVS Rx Services Inc.;Caremark LLC;Aetna Resources LLC;Aetna Inc."
+Qualtrics,greenhouse,qualtrics,qualtrics.com,,"Qualtrics, LLC;QT Technologies Ireland Limited"
+Comcast,sitemap,https://jobs.comcast.com/sitemap.xml|/job,comcast.com,,"Comcast Cable Communications, LLC;Comcast Cable Communications Management, LLC;Comcast Corporation"
+Barclays,sitemap,https://search.jobs.barclays/sitemap.xml|/job,barclays.com,,Barclays Services LLC;Barclays Bank PLC;Barclays Execution Services Limited;Barclays Capital Inc.;Barclays Bank Ireland PLC
+Cigna,sitemap,https://jobs.thecignagroup.com/sitemap.xml|/job,thecignagroup.com,,"Cigna-Evernorth Services, Inc.;Evernorth Health, Inc.;Cigna Corporation;Cigna Health and Life Insurance Company"
+Lowe's,sitemap,https://talent.lowes.com/sitemap.xml|/job,lowes.com,,"Lowe's Companies, Inc.;LOWE'S HOME CENTERS, LLC"
+Chewy,sitemap,https://careers.chewy.com/sitemap.xml|/job,chewy.com,,"Chewy, Inc."
+NetApp,sitemap,https://careers.netapp.com/sitemap.xml|/job,netapp.com,,"NetApp, Inc.;NetApp Ireland Limited"
+State Street,sitemap,https://careers.statestreet.com/sitemap.xml|/job,statestreet.com,,State Street Bank and Trust Company;State Street Corporation;State Street International (Ireland) Limited
+Humana,sitemap,https://careers.humana.com/sitemap.xml|/job,humana.com,,Humana Inc.
+Deloitte,avature,https://apply.deloitte.com/careers#US,deloitte.com,,"Deloitte Consulting LLP;Deloitte Tax LLP;Deloitte & Touche LLP;Deloitte Services LP;Deloitte Touche Tohmatsu Services, LLC;Deloitte Transactions and Business Analytics LLP;Deloitte Ireland LLP;Deloitte LLP"
+Bloomberg,avature,https://bloomberg.avature.net/careers,bloomberg.com,,Bloomberg L.P.;Bloomberg Finance L.P.;Bloomberg Tradebook LLC
+Docebo,ashby,docebo,docebo.com,,Docebo S.p.A.;Docebo Inc.;Docebo Canada Inc.
+Musixmatch,lever,musixmatch,musixmatch.com,,Musixmatch S.p.A.
+Moneyfarm,workable,moneyfarm,moneyfarm.com,,MFM Investment Ltd;Moneyfarm SIM S.p.A.
+Qonto,ashby,qonto,qonto.com,,Olinda SAS
+Deliveroo,greenhouse,deliveroo,deliveroo.co.uk,,Roofoods Ltd;Roofoods Limited;Deliveroo Ireland Limited
+N26,greenhouse,n26,n26.com,,N26 Bank AG;N26 GmbH
