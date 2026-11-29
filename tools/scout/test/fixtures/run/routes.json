@@ -1,0 +1,18 @@
+[
+ {
+  "match": "^https://boards-api\\.greenhouse\\.io/v1/boards/databricks/jobs",
+  "regex": true,
+  "file": "greenhouse-databricks.json"
+ },
+ {
+  "match": "^https://freehire\\.me/api/v1/agent/jobs/search\\?q=Forward",
+  "regex": true,
+  "file": "freehire.json"
+ },
+ {
+  "match": "^https://freehire\\.me/api/v1/agent/jobs/search",
+  "regex": true,
+  "body": "{\"data\":[]}",
+  "contentType": "application/json"
+ }
+]

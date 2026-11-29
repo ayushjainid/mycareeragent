@@ -16,6 +16,8 @@ description: How this job-search agent evaluates postings, writes CVs and letter
 | [countries.md](countries.md) | Any posting outside the user's home country: permits, posting phrases, CV norms (`data/countries/`) |
 | [visa-us.md](visa-us.md) | US work visas and green cards: `/visa`, `/offer`, gate 1 for US roles |
 | [interviews.md](interviews.md) | Round types and rubrics: `/interview`, `/mock`, `/debrief`, `/practice`, `/assessment` |
+| [negotiation.md](negotiation.md) | Negotiating an offer: plan, role-play personas, rubric (`/negotiate`, `/offer`) |
+| [outreach.md](outreach.md) | Researching a company or person, or drafting outreach: what's fair to use, what's off limits (`/research`, `/hiring-manager`, `/referrals`, `/asks`) |
 
 The user's facts live in `me/` and nowhere else. These files say how to use them; they never hold
 the user's data. If a rule here and a line in `me/` disagree on a fact about the user, `me/` wins; if

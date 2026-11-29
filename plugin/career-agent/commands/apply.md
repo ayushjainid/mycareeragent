@@ -97,4 +97,6 @@ Apply at: <employer URL>
 Offer `/fill <key>` if Claude in Chrome is available, and `/referrals match --companies "<Company>"`
 if the user has contacts there (a referral before submitting beats one after). Tracker: Next action "Submit application",
 date today. When the user says it's submitted: Status Applied, Next action "Follow up if no reply",
-date +7 days.
+date +7 days. Record the tailoring choices so `/report` can compare them later (tailoring A/B log):
+`python3 ${CLAUDE_PLUGIN_ROOT}/tools/insights/variants.py record <key> --tags "headline:<short>,letter:yes|no,lead:<theme of first bullet>,template:<cv.template>,referral:yes|no"`.
+Keep tag values few and reusable (e.g. `lead:genai` / `lead:platform`), or nothing can be compared.

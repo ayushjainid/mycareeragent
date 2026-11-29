@@ -193,7 +193,7 @@ export function inferSeniorityFromTitle(title: string): Seniority {
   return "mid";
 }
 
-const NEGATIVE_SPONSORSHIP = [
+export const NEGATIVE_SPONSORSHIP = [
   /\b(?:unable|not able|cannot|can(?:'|’)t|won(?:'|’)t|will not|do not|does not|don(?:'|’)t|are not able to|is not able to)\s+(?:to\s+)?(?:provide|offer|support)?\s*(?:visa\s+|immigration\s+|work\s+)?sponsor(?:ship)?/i,
   /\bwithout (?:the need for |requiring )?(?:current or future )?(?:visa |employer |immigration )?sponsorship\b/i,
   /\bno (?:visa |immigration )?sponsorship\b/i,

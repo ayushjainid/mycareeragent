@@ -1,0 +1,29 @@
+id: support-agent-rollout
+title: "Roll out an AI agent for order support"
+domain: retail customer service / AI agents
+round: decomposition
+minutes: 60
+brief: >-
+  An online retailer wants an AI agent to handle "where is my order", returns and refunds in chat,
+  replacing a third of human agents within six months. Design the rollout: what the agent does first,
+  what it never does, how humans stay in the loop, and how you measure it.
+persona: >-
+  Dana, VP of Customer Experience. Cost target from the CEO, worried about brand damage from a bad bot,
+  and about her team's morale.
+hidden_facts:
+  - { fact: "60% of contacts are 'where is my order'; refunds are 10% but cause most complaints.", reveal_when: "asked about contact mix or volumes" }
+  - { fact: "Refunds over $200 need a supervisor today.", reveal_when: "asked about refund policy or approvals" }
+  - { fact: "The order system's API times out at peak hours.", reveal_when: "asked about systems, APIs or reliability" }
+  - { fact: "A previous chatbot was switched off after a viral complaint.", reveal_when: "asked about past attempts" }
+pushback:
+  - "Can't it just do refunds from day one? That's where the cost is."
+  - "We don't need humans reviewing; that defeats the point."
+good_signals:
+  - Starts with the high-volume, low-risk intent; gates refunds by amount with human approval
+  - Plans for the API timeout (graceful fallback, handoff with context)
+  - Defines containment, CSAT, error rate and escalation quality, with a review sample
+  - Addresses the previous failure and the team's role explicitly
+red_flags:
+  - Lets the agent issue refunds without limits
+  - No handoff design; no plan for system failures
+rubric: [structure, prioritisation, depth, customer-framing, communication]

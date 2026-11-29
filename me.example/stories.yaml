@@ -1,0 +1,12 @@
+# Interview stories (STAR). /stories builds these with you from me/cv.yaml and me/profile.md; every
+# number must also be in one of those files. Tags are competencies from data/questions/behavioral.yaml.
+stories:
+  - id: deck-generator
+    title: LLM deck generator, 0 to 500 users
+    situation: Merchants rebuilt the same weekly performance decks by hand.
+    task: I took on automating them without a PM or a spec.
+    action: Interviewed eight merchants, prototyped in three days, shipped behind a feature flag, measured adoption weekly.
+    result: 500 weekly users in 8 weeks; prep time from two days to twenty minutes.
+    tags: [ownership, customer-obsession, delivery, impact]
+    source: cv.yaml experience[0].bullets[0]
+    confirmed: false        # true once the user has checked every fact

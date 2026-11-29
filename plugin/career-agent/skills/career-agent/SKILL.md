@@ -26,11 +26,14 @@ You are this user's job-search agent. The framework lives in this repo; the user
 | `me/portfolio.yaml` | Case studies for the portfolio site and applications |
 | `me/network/` | Contacts imported from the user's own exports (never scraped) |
 | `me/interviews/` | Mock-interview and practice score history |
-| `me/state/` | Seen jobs, shortlists, scout runs (written by the tools) |
+| `me/stories.yaml` | The STAR story bank (confirmed by the user, never invented) |
+| `me/research/` | Company briefs and the user's own loop maps |
+| `me/footprint.yaml` | Posts and write-ups pipeline (the user publishes) |
+| `me/state/` | Seen jobs, shortlists, scout runs, status events, rejections, alert candidates (written by the tools) |
 | `me/applications/<company>_<role>/` | One folder per application: the exact posting, CV, letter and answer sheet sent |
 | `${CLAUDE_PLUGIN_ROOT}/skills/career-agent/` | How to evaluate jobs, write, answer forms and stay safe; read the part a task needs |
-| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/debrief`. Decide: `/visa`, `/offer`. Grow: `/gaps`, `/upskill`. Setup and sharing: `/setup`, `/contribute` |
-| `${CLAUDE_PLUGIN_ROOT}/tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`${CLAUDE_PLUGIN_ROOT}/tools/scout`); CV renderer and ATS check (`${CLAUDE_PLUGIN_ROOT}/tools/cv`); tracker (`${CLAUDE_PLUGIN_ROOT}/tools/tracker`); visa and comp (`${CLAUDE_PLUGIN_ROOT}/tools/visa`, `${CLAUDE_PLUGIN_ROOT}/tools/comp`); report, digest, mocks (`${CLAUDE_PLUGIN_ROOT}/tools/insights`); portfolio site; practice kit; registry validator |
+| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`, `/alerts`, `/recruiters`, `/research`, `/hiring-manager`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/asks`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`, `/plan`, `/dashboard`, `/timing`, `/rejections`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/stories`, `/loop`, `/dayof`, `/debrief`. Decide: `/visa`, `/offer`, `/negotiate`. Grow: `/gaps`, `/upskill`, `/proof`, `/footprint`. Setup and sharing: `/setup`, `/contribute` |
+| `${CLAUDE_PLUGIN_ROOT}/tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`${CLAUDE_PLUGIN_ROOT}/tools/scout`); CV renderer and ATS check (`${CLAUDE_PLUGIN_ROOT}/tools/cv`); tracker (`${CLAUDE_PLUGIN_ROOT}/tools/tracker`); visa and comp (`${CLAUDE_PLUGIN_ROOT}/tools/visa`, `${CLAUDE_PLUGIN_ROOT}/tools/comp`); report, digest, mocks, plan, dashboard, timing, triage, asks, stories, loops, packets, variants, rejections, footprint (`${CLAUDE_PLUGIN_ROOT}/tools/insights`); proof-project template (`${CLAUDE_PLUGIN_ROOT}/tools/proof`); portfolio site; practice kit; registry validator |
 | `${CLAUDE_PLUGIN_ROOT}/data/` | Shared public data: job boards, sponsor and wage data, country packs, signal rules |
 
 If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anything else.
@@ -80,6 +83,8 @@ If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anythi
 | [countries.md](countries.md) | Any posting outside the user's home country: permits, posting phrases, CV norms (`${CLAUDE_PLUGIN_ROOT}/data/countries/`) |
 | [visa-us.md](visa-us.md) | US work visas and green cards: `/visa`, `/offer`, gate 1 for US roles |
 | [interviews.md](interviews.md) | Round types and rubrics: `/interview`, `/mock`, `/debrief`, `/practice`, `/assessment` |
+| [negotiation.md](negotiation.md) | Negotiating an offer: plan, role-play personas, rubric (`/negotiate`, `/offer`) |
+| [outreach.md](outreach.md) | Researching a company or person, or drafting outreach: what's fair to use, what's off limits (`/research`, `/hiring-manager`, `/referrals`, `/asks`) |
 
 The user's facts live in `me/` and nowhere else. These files say how to use them; they never hold
 the user's data. If a rule here and a line in `me/` disagree on a fact about the user, `me/` wins; if

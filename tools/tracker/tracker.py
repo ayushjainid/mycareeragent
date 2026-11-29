@@ -8,7 +8,11 @@
     python tools/tracker/tracker.py due [--days 0]          follow-ups due (Next action date <= today + days)
     python tools/tracker/tracker.py stale [--days 14]       Applied with no contact for N days
     python tools/tracker/tracker.py row acme__ml-engineer   one row as a JSON array in sheet column order
+    python tools/tracker/tracker.py events                  status changes, oldest first (me/state/events.csv)
     python tools/tracker/tracker.py template out.xlsx       the Google Sheet template (upload once via Drive)
+
+Every status change is also appended to me/state/events.csv (date, key, from, to), which the offer-timing
+planner and the rejection review learn from. Pass --on YYYY-MM-DD to date a change that happened earlier.
 
 me/state/applications.csv is the record of truth on this machine. The Google Sheet mirrors it: /tracker
 writes each changed row into the sheet with the Sheets connector, matched on the Key column.
@@ -105,21 +109,57 @@ def _is_number(s: str) -> bool:
         return False
 
 
-def upsert(path: Path, key: str, fields: dict) -> dict:
+EVENT_FIELDS = ["date", "key", "company", "role", "from", "to"]
+
+
+def events_path(path: Path) -> Path:
+    return path.with_name("events.csv")
+
+
+def read_events(path: Path) -> list[dict]:
+    """Status changes, oldest first: what /plan, timing and rejection learning are built on."""
+    ep = events_path(path)
+    if not ep.exists():
+        return []
+    with ep.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _log_event(path: Path, row: dict, old: str, new: str, on: str) -> None:
+    ep = events_path(path)
+    first = not ep.exists()
+    with ep.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=EVENT_FIELDS)
+        if first:
+            w.writeheader()
+        w.writerow({"date": on, "key": row["Key"], "company": safe_cell(row.get("Company", "")), "role": safe_cell(row.get("Role", "")),
+                    "from": old, "to": new})
+
+
+def upsert(path: Path, key: str, fields: dict, on: str | None = None) -> dict:
+    """Insert or update one application. `on` (YYYY-MM-DD) dates a status change that happened earlier."""
     if "Status" in fields and fields["Status"] and fields["Status"] not in STATUS_NAMES:
         sys.exit(f"unknown status {fields['Status']!r}; use one of: {', '.join(STATUS_NAMES)}")
+    when = on or date.today().isoformat()
     rows = read(path)
     row = next((r for r in rows if r.get("Key") == key), None)
     if row is None:
         row = {h: "" for h in HEADERS}
         row["Key"] = key
         rows.append(row)
+    old = row.get("Status", "")
     for k, v in fields.items():
         if v is not None:
             row[k] = v
     if fields.get("Status") == "Applied" and not row.get("Applied on"):
-        row["Applied on"] = date.today().isoformat()
+        row["Applied on"] = when
+    # A reply from the company is contact: keep Last contact in step unless the caller set it.
+    if fields.get("Status") in RESPONDED and fields["Status"] != old and not fields.get("Last contact"):
+        if not row.get("Last contact") or row["Last contact"] < when:
+            row["Last contact"] = when
     write(path, rows)
+    if fields.get("Status") and fields["Status"] != old:
+        _log_event(path, row, old, fields["Status"], when)
     return row
 
 
@@ -331,6 +371,7 @@ def main(argv=None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     up = sub.add_parser("upsert")
     up.add_argument("--key", required=True)
+    up.add_argument("--on", help="date of a status change that happened earlier (YYYY-MM-DD)")
     for f in FIELD:
         if f != "key":
             up.add_argument(f"--{f}")
@@ -341,6 +382,7 @@ def main(argv=None) -> None:
     stl = sub.add_parser("stale"); stl.add_argument("--days", type=int, default=14)
     t = sub.add_parser("template"); t.add_argument("out")
     sub.add_parser("headers")
+    sub.add_parser("events")
     a = ap.parse_args(argv)
     path = Path(a.file)
 
@@ -348,9 +390,12 @@ def main(argv=None) -> None:
         print(template(Path(a.out)))
     elif a.cmd == "headers":
         print(json.dumps(HEADERS))
+    elif a.cmd == "events":
+        for e in read_events(path):
+            print(f"{e['date']}  {e['from'] or '(new)':<17} -> {e['to']:<17} {e['company']} — {e['role']}")
     elif a.cmd == "upsert":
         fields = {FIELD[k]: v for k, v in vars(a).items() if k in FIELD and k != "key" and v is not None}
-        print(json.dumps(upsert(path, a.key, fields), indent=1))
+        print(json.dumps(upsert(path, a.key, fields, on=a.on), indent=1))
     elif a.cmd in ("get", "row"):
         row = next((x for x in read(path) if x.get("Key") == a.key), None)
         if row is None:

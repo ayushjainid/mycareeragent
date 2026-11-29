@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { normalizeCompanyName } from "./core/index.js";
+import { fixtureFetch } from "./fixtures.js";
 
 export const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "../../..");
 export const UA = "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)";
@@ -13,10 +14,14 @@ export const [cmd, ...rest] = argv;
 export const flag = (name: string) => { const i = rest.indexOf(`--${name}`); return i >= 0 ? rest[i + 1] : undefined; };
 export const has = (name: string) => rest.includes(`--${name}`);
 const VALUE_FLAGS = new Set(["--me", "--days", "--limit", "--out", "--score", "--note", "--country", "--messages", "--google",
-  "--csv", "--text", "--pages", "--required", "--posting", "--companies", "--role", "--url", "--min-pages", "--max-pages", "--sender", "--linkedin", "--limit"]);
+  "--csv", "--text", "--fixtures", "--pages", "--required", "--posting", "--companies", "--role", "--url", "--min-pages", "--max-pages", "--sender", "--linkedin", "--limit"]);
 export const positional = rest.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(rest[i - 1] ?? ""));
 
 /** The user's folder: --me, $CAREER_AGENT_ME, ./me (plugin install), then me/ in the framework (template install). */
+/** The network, or local fixture files (--fixtures dir / SCOUT_FIXTURES) for offline mock runs. */
+const fixturesDir = flag("fixtures") ?? process.env.SCOUT_FIXTURES;
+export const baseFetch: typeof fetch = fixturesDir ? fixtureFetch(resolve(fixturesDir)) : fetch;
+
 export const meDir = resolve(flag("me") ?? process.env.CAREER_AGENT_ME
   ?? (existsSync(join(process.cwd(), "me")) || !existsSync(join(ROOT, "me")) ? join(process.cwd(), "me") : join(ROOT, "me")));
 export const statePath = (name: string) => join(meDir, "state", name);
@@ -77,6 +82,25 @@ export function sponsorFilings(company: string, country = "US"): number | null {
   let sum = 0, any = false;
   for (const [k, v] of sponsorCache) if (k.startsWith(`${country}|${norm} `)) { sum += v; any = true; }
   return any ? sum : 0;
+}
+
+/** A US employer's green-card (PERM) record from data/sponsors/us_perm.csv, entities summed like sponsorFilings. */
+export interface PermRecord { cases: number; certified: number; medianDays: number | null }
+let permCache: Map<string, PermRecord> | null = null;
+export function permRecord(company: string): PermRecord | null {
+  if (!permCache) {
+    permCache = new Map();
+    for (const r of readCsv(join(ROOT, "data", "sponsors", "us_perm.csv")))
+      permCache.set(r.employer_norm!, { cases: Number(r.cases) || 0, certified: Number(r.certified) || 0, medianDays: r.median_days ? Number(r.median_days) : null });
+  }
+  if (!permCache.size) return null;
+  const norm = normalizeCompanyName(company);
+  const hit = permCache.get(norm);
+  if (hit) return hit;
+  let cases = 0, certified = 0, any = false;
+  const flat = norm.replace(/ /g, "");
+  for (const [k, v] of permCache) if (k.startsWith(`${norm} `) || (flat.length >= 5 && k.replace(/ /g, "").startsWith(flat))) { cases += v.cases; certified += v.certified; any = true; }
+  return any ? { cases, certified, medianDays: null } : { cases: 0, certified: 0, medianDays: null };
 }
 
 export function reason(e: unknown): string {

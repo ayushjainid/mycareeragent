@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from common.paths import me_dir  # noqa: E402
 FIELDS = ["date", "type", "score", "rubric", "minutes", "source", "company", "notes"]
-TYPES = ["coding", "practical-coding", "system-design", "decomposition", "behavioral", "customer-scenario", "presentation", "other"]
+TYPES = ["coding", "practical-coding", "system-design", "decomposition", "behavioral", "customer-scenario", "presentation", "negotiation", "other"]
 
 
 def log(path: Path, row: dict) -> dict:

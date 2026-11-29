@@ -65,23 +65,38 @@ Then open Claude Code in the folder where your job-search files should live and 
 | | `/rank` | Score candidates (eligibility, language, logistics gates; four dimensions); shortlist to the tracker |
 | | `/watch` | Your target companies' boards, checked often; alerts the day a matching role opens |
 | | `/signals` | Their news feeds: funding, launches, new teams and offices, layoffs |
+| | `/alerts` | Job-alert emails (LinkedIn, Indeed, Built In, Wellfound, ATS) turned into candidates, matched to the employer's own posting; nothing fetched from those sites |
+| | `/recruiters` | Inbound recruiter messages: scam check, fit, sponsorship record, a reply draft |
+| | `/research <company>` | "Why this company" brief with sources and talking points tied to your work |
+| | `/hiring-manager` | The likely hiring manager from public sources, and a short note to send yourself |
 | Apply | `/apply <url or #>` | Evaluate, tailor CV + letter, independent review, render Word/PDF/LaTeX, ATS check, answer sheet |
 | | `/ats <file>` | What an applicant-tracking system reads from a CV file |
 | | `/fill <key>` | Fill the employer's form in Chrome from the answer sheet; stops before Submit |
 | | `/referrals` | Contacts at target companies from your own exports; warmest first; short asks drafted |
+| | `/asks` | Referral requests tracked: nudge once, then let go; which kind of ask works |
 | | `/portfolio` | Case studies and a one-page portfolio site |
 | Track | `/tracker` | Show or update the tracker; `sync` with the sheet; `init` to build it |
 | | `/outcome <company> <what happened>` | Record a reply, interview, rejection or offer; set the next action |
 | | `/inbox`, `/followup` | Match Gmail replies to applications; draft replies and follow-ups (drafts only) |
 | | `/report`, `/digest` | Weekly numbers by source, country, fit and letter; the week as an email draft to yourself |
+| | `/plan` | This week's plan from your pipeline, deadlines and goals, most urgent first |
+| | `/dashboard` | One self-contained page: funnel, weekly activity, rates by source and fit, practice |
+| | `/timing` | Line up processes so offers land in the same window: apply by, speed up, slow down, chase |
+| | `/rejections` | Where you lose and why; whether fit scores predict outcomes; feeds `/rank` |
 | Interview | `/interview <company>` | Prep pack: company, likely questions mapped to your stories, questions to ask |
 | | `/schedule` | Three open slots from your calendar, drafted as a reply |
 | | `/assessment`, `/practice` | Assessment prep; timed 4-level coding problems with tests |
-| | `/mock <type>` | Scored mock rounds (coding, system design, FDE decomposition, customer, behavioral) with a trend |
+| | `/mock <type>` | Scored mock rounds (coding, system design, FDE decomposition, scripted customer scenarios, behavioral) with a trend |
+| | `/stories` | STAR story bank: seeded from your CV, coverage of what loops ask, fact checks |
+| | `/loop <company>` | A company's interview stages and what each grades, with sources |
+| | `/dayof <key>` | One-page interview-day packet |
 | | `/debrief` | After a round: what was asked, gaps, thank-you drafts |
 | Decide | `/visa` | US H-1B clock, green-card portability, each employer's H-1B and PERM record |
 | | `/offer` | Offers year by year with equity, against public H-1B wages; negotiation drafts |
+| | `/negotiate` | Plan the ask from market data, then rehearse it with a recruiter role-play, scored |
 | Grow | `/gaps`, `/upskill` | Skill-gap heatmap across postings; a plan for the top three |
+| | `/proof` | Scaffold a public proof project: an evaluated Claude tool-use copilot over a synthetic dataset |
+| | `/footprint` | Posts and write-ups: ideas, drafts, a confidentiality and fact check; you publish |
 | Share | `/contribute` | Send new job boards, country packs or signal rules upstream as a pull request |
 
 ## What's in the repo
@@ -89,16 +104,19 @@ Then open Claude Code in the folder where your job-search files should live and 
 ```
 CLAUDE.md                     the agent's operating rules
 .claude/commands/             one file per workflow above
-.claude/skills/career-agent/  evaluation, writing, forms, safety, tracker, sources, countries, US visas, interviews
+.claude/skills/career-agent/  evaluation, writing, forms, safety, tracker, sources, countries, US visas, interviews,
+                              negotiation, outreach
 .claude/agents/               the independent application reviewer
 me.example/                   templates /setup copies to me/
 tools/scout/                  job readers, guard, gates, dedupe, watchlist, signals, referrals, gaps (TypeScript → one bundle)
 tools/cv/                     CV and letter renderer (YAML → Word, LaTeX, PDF; per-country paper) and the ATS check
 tools/tracker/                tracker schema, local record, Google Sheet builder
 tools/visa/, tools/comp/      US visa timeline and employer evidence; offer comparison
-tools/insights/               report, weekly digest, mock-interview history
+tools/insights/               report, digest, mocks, weekly plan, dashboard, timing, triage, asks, stories,
+                              loops, day-of packet, tailoring A/B, rejections, footprint
 tools/portfolio/              one-page portfolio site
-tools/practice/               4-level coding problems with tests
+tools/practice/               4-level coding problems with tests; scripted customer scenarios
+tools/proof/                  proof-project template (analytics copilot + MCP server + eval)
 tools/sponsors/               builds data/sponsors from public government files
 tools/registry/               validates data/companies.csv
 tools/plugin/                 builds the Claude Code plugin in plugin/
@@ -106,6 +124,9 @@ data/companies.csv            curated employer job boards
 data/sponsors/                sponsorship evidence: US H-1B, PERM and wages; UK, IE, CA registers
 data/countries/               country packs: permits, posting phrases, CV norms (US, GB, IE, CA, IT)
 data/signals.yaml             hiring-signal rules
+data/scenarios/               scripted decomposition and customer-scenario mocks
+data/questions/               behavioral questions tagged by competency
+data/loops/                   sourced interview-loop maps (schema in its README)
 ```
 
 ## Job sources

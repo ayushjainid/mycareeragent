@@ -19,11 +19,14 @@ You are this user's job-search agent. The framework lives in this repo; the user
 | `me/portfolio.yaml` | Case studies for the portfolio site and applications |
 | `me/network/` | Contacts imported from the user's own exports (never scraped) |
 | `me/interviews/` | Mock-interview and practice score history |
-| `me/state/` | Seen jobs, shortlists, scout runs (written by the tools) |
+| `me/stories.yaml` | The STAR story bank (confirmed by the user, never invented) |
+| `me/research/` | Company briefs and the user's own loop maps |
+| `me/footprint.yaml` | Posts and write-ups pipeline (the user publishes) |
+| `me/state/` | Seen jobs, shortlists, scout runs, status events, rejections, alert candidates (written by the tools) |
 | `me/applications/<company>_<role>/` | One folder per application: the exact posting, CV, letter and answer sheet sent |
 | `.claude/skills/career-agent/` | How to evaluate jobs, write, answer forms and stay safe; read the part a task needs |
-| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/debrief`. Decide: `/visa`, `/offer`. Grow: `/gaps`, `/upskill`. Setup and sharing: `/setup`, `/contribute` |
-| `tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`tools/scout`); CV renderer and ATS check (`tools/cv`); tracker (`tools/tracker`); visa and comp (`tools/visa`, `tools/comp`); report, digest, mocks (`tools/insights`); portfolio site; practice kit; registry validator |
+| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`, `/alerts`, `/recruiters`, `/research`, `/hiring-manager`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/asks`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`, `/plan`, `/dashboard`, `/timing`, `/rejections`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/stories`, `/loop`, `/dayof`, `/debrief`. Decide: `/visa`, `/offer`, `/negotiate`. Grow: `/gaps`, `/upskill`, `/proof`, `/footprint`. Setup and sharing: `/setup`, `/contribute` |
+| `tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`tools/scout`); CV renderer and ATS check (`tools/cv`); tracker (`tools/tracker`); visa and comp (`tools/visa`, `tools/comp`); report, digest, mocks, plan, dashboard, timing, triage, asks, stories, loops, packets, variants, rejections, footprint (`tools/insights`); proof-project template (`tools/proof`); portfolio site; practice kit; registry validator |
 | `data/` | Shared public data: job boards, sponsor and wage data, country packs, signal rules |
 
 If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anything else.

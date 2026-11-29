@@ -1,0 +1,31 @@
+id: merchant-copilot
+title: "Build us an AI copilot for category managers"
+domain: retail / generative AI
+round: decomposition
+minutes: 60
+brief: >-
+  A large retailer wants "an AI copilot for our 400 category managers". You have one week of discovery
+  and a team of three engineers for a quarter. Break the problem down, decide what to build first, and
+  say how you'll know it works.
+persona: >-
+  Marco, Director of Merchandising Analytics. Enthusiastic, has seen demos, assumes the AI can "just
+  read all our data". Knows the business deeply; vague on what the managers actually do all day.
+hidden_facts:
+  - { fact: "Category managers spend about a day a week building the same supplier review deck from five reports.", reveal_when: "asked what managers do day to day, or where their time goes" }
+  - { fact: "Sales data is in a warehouse; supplier terms live in PDFs and email.", reveal_when: "asked where the data lives" }
+  - { fact: "Legal won't allow supplier contract terms to leave the company's cloud.", reveal_when: "asked about data rules, security or vendors" }
+  - { fact: "A pilot group of 12 managers volunteered.", reveal_when: "asked about users to test with" }
+pushback:
+  - "Why not just give them a chat box over all the data?"
+  - "We want all 400 on it next month."
+  - "Accuracy can be fixed later."
+good_signals:
+  - Finds the specific, frequent job (the weekly deck) instead of a general chatbot
+  - Sequences: one workflow, pilot group, evaluation set, then widen
+  - Defines success measures (time saved, adoption, accuracy on an eval set) before building
+  - Handles the data-residency constraint in the architecture, not as an afterthought
+red_flags:
+  - Starts with model choice or architecture diagrams before the user problem
+  - Accepts "everyone next month" without pushing back
+  - No plan to measure answer quality
+rubric: [structure, prioritisation, depth, customer-framing, communication]

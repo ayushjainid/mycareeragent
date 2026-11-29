@@ -1,0 +1,32 @@
+id: roas-drop
+title: "Our ROAS dropped 30% — fix it"
+domain: retail media / advertising
+round: customer-scenario
+minutes: 45
+brief: >-
+  You're the forward deployed engineer for a consumer-goods brand that buys ads on a retailer's media
+  network. Their VP of e-commerce opens the call: "Our return on ad spend dropped 30% in the last
+  month. Your platform is broken. We need it fixed this week." Run the conversation.
+persona: >-
+  Priya, VP of E-commerce at a mid-size snack brand. Under pressure from her CFO, blunt, short on
+  time, not technical but numerate. Wants a fix, not a lecture. Warms up when someone shows they
+  understand her business.
+hidden_facts:
+  - { fact: "The retailer changed its attribution window from 14 to 7 days on the 1st of last month.", reveal_when: "asked what changed in measurement or attribution, or about dates" }
+  - { fact: "The brand launched a new SKU with a big in-store promotion, pulling sales from online ads.", reveal_when: "asked about promotions, launches, or what else the business changed" }
+  - { fact: "Spend on two campaigns doubled after an agency auto-bid rule change.", reveal_when: "asked about spend, bids, or campaign settings" }
+  - { fact: "The CFO reviews the number on Friday.", reveal_when: "asked about deadlines or who needs the answer" }
+pushback:
+  - "I don't have time for a discovery workshop. Just tell me what's wrong."
+  - "Our agency says it's your platform."
+  - "Can't you just change the attribution back for us?"
+good_signals:
+  - Asks what changed and when before proposing anything; separates measurement change from real performance change
+  - Proposes a like-for-like comparison (same window) and a quick look at spend and promotions
+  - Says no to quietly changing attribution for one client, and explains why in business terms
+  - Leaves with a dated plan and a one-page answer for the CFO
+red_flags:
+  - Jumps to a technical fix or a model before understanding the problem
+  - Gets defensive about the platform, or blames the agency
+  - Overpromises a fix by Friday without knowing the cause
+rubric: [discovery, empathy, technical-judgement, pushback, next-steps]

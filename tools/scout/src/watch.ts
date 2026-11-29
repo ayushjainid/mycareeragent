@@ -11,7 +11,7 @@
 import { fetchAny } from "./ats/adapters.js";
 import { inferCountry, type NormalizedJob } from "./core/index.js";
 import { politeFetch } from "./lib/robots.js";
-import { jobKey, readJson, reason, statePath, today, writeJson } from "./shared.js";
+import { baseFetch, jobKey, readJson, reason, statePath, today, writeJson } from "./shared.js";
 
 export interface WatchCompany { name: string; board?: string; tier?: number; feeds?: string[]; notes?: string }
 export interface Watchlist { roles: string[]; exclude?: string[]; countries?: string[]; companies: WatchCompany[] }
@@ -51,7 +51,7 @@ export async function runWatch(w: Watchlist, opts: { first?: boolean } = {}) {
   const state = readJson<{ known: string[]; runs: number }>(statePathWatch, { known: [], runs: 0 });
   const known = new Set(state.known);
   const firstRun = opts.first ?? state.runs === 0;
-  const f = politeFetch(fetch);
+  const f = politeFetch(baseFetch);
   const alerts: Alert[] = [];
   const log: string[] = [];
   for (const c of w.companies) {

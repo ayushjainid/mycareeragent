@@ -93,7 +93,8 @@ export async function fetchAmazon(_board: string, opts: FetchOpts & { gapMs?: nu
   const seen = new Map<string, NormalizedJob>();
   let complete = true;
   const maxPages = opts.maxPages ?? 100;
-  let pages = 0;
+  let pages = 0, okPages = 0;
+  let lastError: unknown = null;
   outer: for (const country of AMAZON_COUNTRIES) {
     for (const cat of AMAZON_CATEGORIES) {
       let offset = 0, hits: number | null = null, got = 0;
@@ -104,9 +105,11 @@ export async function fetchAmazon(_board: string, opts: FetchOpts & { gapMs?: nu
           body = await getJson(`https://www.amazon.jobs/en/search.json?result_limit=100&offset=${offset}&sort=recent&country=${country}&category[]=${cat}`, f);
         } catch (e) {
           complete = false;
+          lastError = e;
           if (e instanceof SlowDownError) break outer;
           break;
         }
+        okPages++;
         const list = isObj(body) && Array.isArray(body.jobs) ? body.jobs : [];
         if (hits === null && isObj(body)) hits = num(body.hits);
         for (const j of list) { const n = parseAmazonJob(j); if (n) seen.set(n.atsJobId, n); }
@@ -119,6 +122,8 @@ export async function fetchAmazon(_board: string, opts: FetchOpts & { gapMs?: nu
       if (hits !== null && got < hits) complete = false;
     }
   }
+  // Nothing answered at all: report the failure rather than an empty board that looks fine.
+  if (okPages === 0 && lastError) throw lastError;
   return { jobs: [...seen.values()], touch: [], complete };
 }
 

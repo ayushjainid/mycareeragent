@@ -14,20 +14,26 @@ Used by `/interview`, `/mock`, `/debrief` and `/practice`. Scores are 1–4: 1 n
 | `customer-scenario` | discovery, empathy, technical judgement, pushback, next steps | Finds the real need behind the ask, says no where needed, leaves a concrete plan |
 | `behavioral` | situation clarity, ownership, action detail, result with numbers, reflection | STAR in under 2 minutes, "I" not "we", a real number, what they'd do differently |
 | `presentation` | story, clarity, audience fit, handling questions | One message, evidence for it, answers questions directly |
+| `negotiation` | anchor, reasons, handling pushback, trading components, close | See negotiation.md |
 
 FDE and applied-AI loops usually combine practical coding, decomposition and customer scenarios; solutions
-architect loops add a presentation. Map the company's loop from its own careers pages and candidate guides.
+architect loops add a presentation. Map the company's loop with `/loop` (`data/loops/`, sourced).
 
 ## Running a mock (`/mock`)
 
 1. Ask the round type and company (if any); read the company's prep pack if `/interview` made one.
-2. Run it like the real thing: one question, then wait. For decomposition and customer scenarios, play
-   the customer: answer clarifying questions with realistic, sometimes incomplete information.
+2. Run it like the real thing: one question, then wait. For decomposition and customer scenarios, use a
+   scripted scenario (`python3 tools/practice/scenarios.py next --round <type>`, then
+   `scenarios.py show <id> --as interviewer`): play its persona, reveal each hidden fact only when its
+   `reveal_when` condition is met, use its pushback, and score with its rubric. Show the candidate only
+   `--as candidate`. For behavioral rounds, ask questions from `data/questions/behavioral.yaml` and
+   check answers against the story bank (`me/stories.yaml`).
 3. Keep time. Stop at the real round's length.
 4. Score each dimension with one line of evidence (a quote of what they said), then the overall score.
    Be calibrated: a 3 means you'd argue to hire on this round alone.
 5. Give the two changes that would most raise the score, specific to what happened.
-6. Log it. Show the trend (`mocks.py trend --type <type>`).
+6. Log it (for a scenario, put `scenario:<id>` in `--notes` so `scenarios.py next` rotates). Show the
+   trend (`mocks.py trend --type <type>`).
 
 ## Debrief after a real round (`/debrief`)
 

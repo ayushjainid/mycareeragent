@@ -20,3 +20,10 @@ schedule:
     avoid: []                # e.g. ["Mon 10:00-11:00"]
     buffer_minutes: 15
     max_per_day: 2
+
+goals:                       # weekly targets for /plan and /dashboard
+  applications: 8
+  mocks: 3
+  practice: 2
+  referral_asks: 2
+  posts: 1

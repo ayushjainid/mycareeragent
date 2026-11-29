@@ -30,3 +30,7 @@ declared H-1B wages for the role family, and the verdict line. If the detail fil
 say the numbers are the summary only and that the `refresh-us-data` workflow fills in PERM and wages.
 
 Use this in `/rank` when sponsorship is a gate and in `/offer` when comparing employers.
+
+**Which employers sponsor this kind of role?** `python3 ${CLAUDE_PLUGIN_ROOT}/tools/visa/visa.py title "<job title>" [--top 25]`
+lists employers with certified H-1B filings for that title family, with the market wage percentiles and
+similar titles to search for. Use it to add companies to `me/watchlist.yaml`.

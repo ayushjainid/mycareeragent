@@ -5,6 +5,7 @@
 // (MIT, Copyright (c) 2026 Mads Lorentzen), made deterministic. See THIRD_PARTY_NOTICES.md.
 
 import { detectLanguage } from "./postingLanguage.js";
+import { NEGATIVE_SPONSORSHIP } from "./skills.js";
 
 export type GateVerdict = "PASS" | "FLAG" | "FAIL";
 
@@ -124,6 +125,8 @@ export interface PostingSignals {
   prOrCitizen: string | null;
   clearance: string | null;
   protectedCategory: string | null;
+  /** The line saying the employer won't sponsor (or wants work rights up front), if any. */
+  noSponsorship?: string | null;
 }
 
 /** Reads the posting's text once; ranking then only compares these against each user. */
@@ -135,6 +138,7 @@ export function postingSignals(text: string): PostingSignals {
     prOrCitizen: q(PR_OR_CITIZEN),
     clearance: q(CLEARANCE),
     protectedCategory: q(PROTECTED_CATEGORY),
+    noSponsorship: (() => { const re = NEGATIVE_SPONSORSHIP.find((r) => r.test(text)); return re ? quoteLine(text, re) : null; })(),
   };
 }
 
@@ -215,6 +219,16 @@ export function eligibilityGate(posting: string | PostingSignals, status: WorkAu
   if (s.protectedCategory !== null) {
     bump("FLAG");
     notes.push(`Reserved for candidates registered under Italian Law 68/1999 (categorie protette): "${s.protectedCategory}"`);
+  }
+  if (s.noSponsorship) {
+    // Someone who needs a visa, or a transfer of one, can't take a role that won't sponsor.
+    if (status === "needs_sponsorship" || status === "work_visa") {
+      bump("FAIL");
+      notes.push(`No sponsorship: "${s.noSponsorship}"`);
+    } else if (status === null) {
+      bump("FLAG");
+      notes.push(`No sponsorship: "${s.noSponsorship}"`);
+    }
   }
   return { gate: "eligibility", verdict, notes };
 }

@@ -1,0 +1,11 @@
+# Public footprint pipeline (/footprint). You publish; the agent drafts and checks.
+cadence_per_week: 1
+internal_terms: []        # your employer's internal project and system names, so `footprint.py check` catches them
+posts:
+  - id: what-i-learned-shipping-genai-to-users
+    title: What I learned shipping a GenAI tool to real users
+    kind: post            # post | article | talk | repo | thread
+    status: idea          # idea | drafting | ready | published
+    from: ""              # proof project, case study or story id it comes from
+    date: ""
+    url: ""

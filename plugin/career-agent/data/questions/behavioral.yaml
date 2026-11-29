@@ -1,0 +1,39 @@
+# Behavioral and customer-facing interview questions, tagged by the competency they test.
+# Used by tools/insights/stories.py to check that every competency has a story. Add questions you
+# meet in real loops (PRs welcome); keep them in the interviewer's words.
+competencies:
+  ownership: End-to-end responsibility for an outcome, beyond the assigned task
+  ambiguity: Making progress when the problem or the ask is unclear
+  customer-obsession: Understanding and serving the user or customer, including saying no
+  influence: Getting people without reporting lines to act
+  conflict: Disagreement handled well, with a colleague, manager or customer
+  failure: A mistake or a miss, and what changed after
+  delivery: Shipping under time pressure or constraints
+  technical-depth: A hard technical problem and the reasoning behind the solution
+  prioritization: Choosing what not to do
+  communication: Explaining technical work to non-technical people
+  leadership: Leading a team or a project; mentoring
+  learning: Getting good at something new quickly
+  impact: Results with numbers
+  motivation: Why this role, this company, this kind of work
+questions:
+  - { q: "Tell me about a time you owned a project end to end.", tags: [ownership, delivery, impact] }
+  - { q: "Describe a time you had to deliver with unclear requirements.", tags: [ambiguity, delivery] }
+  - { q: "Tell me about a customer who asked for the wrong thing. What did you do?", tags: [customer-obsession, influence, communication] }
+  - { q: "Walk me through a time you said no to a stakeholder or customer.", tags: [customer-obsession, prioritization, conflict] }
+  - { q: "Tell me about a time you convinced a team you didn't manage to change direction.", tags: [influence, communication] }
+  - { q: "Describe a disagreement with your manager or a senior engineer.", tags: [conflict, communication] }
+  - { q: "Tell me about a time you failed or missed a deadline.", tags: [failure, ownership] }
+  - { q: "What's the hardest technical problem you've solved recently?", tags: [technical-depth] }
+  - { q: "Tell me about a time you had to choose between two important things.", tags: [prioritization] }
+  - { q: "Explain a complex system you built to someone non-technical.", tags: [communication, technical-depth] }
+  - { q: "Tell me about a time you mentored or grew someone.", tags: [leadership] }
+  - { q: "Describe a time you had to learn a new domain or technology fast.", tags: [learning, ambiguity] }
+  - { q: "What's the work you're proudest of, with numbers?", tags: [impact, ownership] }
+  - { q: "Why forward deployed engineering (or this customer-facing role) rather than product engineering?", tags: [motivation] }
+  - { q: "Why this company, and why now?", tags: [motivation] }
+  - { q: "Tell me about a prototype you built in days that changed a decision.", tags: [delivery, customer-obsession, impact] }
+  - { q: "Describe working directly with end users to shape what you built.", tags: [customer-obsession, ambiguity] }
+  - { q: "Tell me about a time production broke and you led the fix.", tags: [ownership, technical-depth, delivery] }
+  - { q: "Tell me about a time data told you something unexpected.", tags: [technical-depth, impact] }
+  - { q: "Describe a time you simplified a process for many people.", tags: [impact, influence] }

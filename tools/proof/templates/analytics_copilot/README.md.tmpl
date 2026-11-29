@@ -1,0 +1,38 @@
+# {title}
+
+{one_liner}
+
+> Case study: **problem** → **approach** → **results** (fill in as you build; every number from your own runs)
+
+## Problem
+{problem}
+
+## What it does
+- Answers questions about a {domain} database in plain English, using read-only SQL tools
+- Exposes the same tools over MCP, so any MCP client (Claude Desktop, Claude Code) can use them
+- Ships with a {n_questions}-question evaluation set with gold answers, graded automatically
+
+## Results
+| Version | Model | Accuracy | Notes |
+|---|---|---|---|
+| v0 | — | — | baseline, fill after the first `evals/run.py` |
+
+## Run it
+```
+pip install -r requirements.txt
+python data/generate.py                    # synthetic data (no real customer data)
+python evals/run.py --self-check           # the eval set is consistent with the data
+ANTHROPIC_API_KEY=… python copilot/agent.py --out evals/answers.jsonl
+python evals/run.py evals/answers.jsonl    # score, and evals/report.md lists every miss
+python copilot/mcp_server.py               # or use the tools from an MCP client
+```
+
+## Design notes
+- Tools are read-only: one SELECT at a time, capped rows; the model can't change data.
+- Metric definitions are given to the model explicitly, so "ROAS" means one thing.
+- The eval runs gold SQL against the current data, so regenerating data never breaks it.
+
+## What I'd do next
+- (your list)
+
+Built from the analytics-copilot template in My Career Agent.

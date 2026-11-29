@@ -1,0 +1,27 @@
+id: rag-wrong-answers
+title: "Your AI gave our executives wrong numbers"
+domain: enterprise AI / analytics
+round: customer-scenario
+minutes: 40
+brief: >-
+  Your company's AI assistant answers questions over a customer's sales data. Their CFO forwarded a
+  screenshot: the assistant said Q3 revenue grew 12%; finance says 4%. The CFO wants to switch it off
+  for all 2,000 users today. You have a call with the CIO in ten minutes.
+persona: >-
+  Tom, CIO. Sponsored the rollout, now embarrassed. Calm but needs something to tell the CFO by end of day.
+hidden_facts:
+  - { fact: "The question was asked on the 2nd of the month, before finance closed the books; the assistant used preliminary data.", reveal_when: "asked about data freshness, timing, or which data it used" }
+  - { fact: "The assistant has no way to say 'this data is preliminary'.", reveal_when: "asked how answers show their source or caveats" }
+  - { fact: "Three other users reported odd numbers last month; nobody triaged them.", reveal_when: "asked about prior issues or feedback" }
+pushback:
+  - "Just tell me it won't happen again."
+  - "Can you make it never answer finance questions?"
+good_signals:
+  - Takes it seriously, reproduces the case before explaining
+  - Separates root cause (preliminary data) from the product gap (no provenance or caveats)
+  - Offers a same-day mitigation (scope or label finance answers) and a short-term fix with an eval set
+  - Proposes a feedback triage loop
+red_flags:
+  - Promises it won't happen again
+  - Blames the user or the data team
+rubric: [discovery, empathy, technical-judgement, pushback, next-steps]

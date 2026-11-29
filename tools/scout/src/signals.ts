@@ -3,7 +3,7 @@
 // Categories and phrases live in data/signals.yaml so anyone can tune them.
 
 import { politeFetch } from "./lib/robots.js";
-import { readJson, reason, statePath, UA, writeJson } from "./shared.js";
+import { baseFetch, readJson, reason, statePath, UA, writeJson } from "./shared.js";
 import type { WatchCompany } from "./watch.js";
 
 export interface FeedItem { title: string; link: string | null; date: string | null; summary: string }
@@ -50,7 +50,7 @@ export async function runSignals(companies: WatchCompany[], rules: SignalRule[],
   const path = statePath("signals.json");
   const state = readJson<{ seen: string[] }>(path, { seen: [] });
   const seen = new Set(state.seen);
-  const f = politeFetch(fetch);
+  const f = politeFetch(baseFetch);
   const signals: Signal[] = [];
   const log: string[] = [];
   for (const c of companies) {

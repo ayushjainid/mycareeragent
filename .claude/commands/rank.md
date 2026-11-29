@@ -6,7 +6,9 @@ argument-hint: "[candidates file] [--top N]"
 # /rank
 
 Read `.claude/skills/career-agent/evaluation.md`, `me/profile.md`, `me/preferences.yaml`, and the
-work-authorization section of `me/answers.md` once at the start.
+work-authorization section of `me/answers.md` once at the start. If `me/state/calibration.json`
+exists (written by `/rejections review`), apply it: its `apply_bar` replaces the Good-fit threshold,
+and its `note` says what to weigh more. Mention it once in the report.
 
 1. Load the newest `me/state/candidates-*.json` (or the file in `$ARGUMENTS`). Work through candidates
    in prescore order. Default: score the top 25; the user can ask for more.
@@ -17,6 +19,9 @@ work-authorization section of `me/answers.md` once at the start.
      (`data/countries/<CODE>.yaml`, see countries.md) for that country's permit and posting phrases; for
      US roles when the user needs sponsorship, `python3 tools/visa/visa.py employer "<company>"` adds
      PERM (green card) evidence to the H-1B count.
+   - Green card: when `green_card: important` is in preferences, the scout already weighted prescore by
+     PERM record (`perm` field: cases, certified, median days). Say it in the Sponsor column, e.g.
+     "582 H-1B · 194 PERM (95% certified)", and flag employers with H-1B filings but no PERM.
    - `alsoAt` lists the same role posted elsewhere (other cities or teams): mention the best location for
      the user rather than scoring each copy.
    - Score the four dimensions in one line each, compute the overall, pick the verdict.

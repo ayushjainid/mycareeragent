@@ -18,5 +18,10 @@ argument-hint: "<company or key> <what happened>"
    - Offer → "Decide" with the deadline; offer a comparison against `pay` targets and other open offers.
    - Rejected → no next action. If the email gave a reason, put it in Notes.
 4. Write locally, then to the sheet. Add a dated line to `me/applications/<key>/log.md`.
-5. Learn from it: after a rejection, look at the evaluation in the folder and note in one line whether
-   the score was too generous. Every five rejections, offer a short pattern review (`/report`).
+   Use `python3 tools/tracker/tracker.py upsert --key <key> --status "<status>" [--on YYYY-MM-DD]`: every status
+   change goes to `me/state/events.csv`, which `/timing`, `/plan` and `/dashboard` use, so date it to
+   when it happened.
+5. Learn from it: after a rejection, log it:
+   `python3 tools/insights/rejections.py log <key> --stage <stage reached> [--round <mock type>] --reason "<one line>" --feedback "<their words, if any>"`,
+   and note in `log.md` whether the fit score was too generous. Every five rejections, run
+   `/rejections review`. After an offer, offer `/timing` (to line up the others) and `/negotiate`.

@@ -31,7 +31,7 @@ STARTER = '''"""{title}: see README.md. Implement the class below; run the tests
 class {cls}:
     pass
 '''
-CLASSES = {"in_memory_db": "InMemoryDB", "bank_system": "Bank", "rate_limiter": "RateLimiter"}
+CLASSES = {"in_memory_db": "InMemoryDB", "bank_system": "Bank", "rate_limiter": "RateLimiter", "llm_tool_loop": "Agent", "log_ingest": "Ingest"}
 CONFTEST = '''import pytest
 
 

@@ -4,6 +4,7 @@
     python tools/visa/visa.py employer "Databricks" [--title "software engineer"]
     python tools/visa/visa.py compare "Databricks" "Snowflake" "Sierra"
     python tools/visa/visa.py timeline [--file me/immigration.yaml] [--today 2026-11-28]
+    python tools/visa/visa.py title "forward deployed engineer" [--top 25] [--companies A,B]
 
 `employer` reads data/sponsors/us_lca.csv, us_perm.csv and us_wages.csv (built from DOL disclosure
 data). `timeline` reads your own dates from me/immigration.yaml and works out the H-1B six-year date,
@@ -99,6 +100,25 @@ def employer(company: str, title: str | None = None) -> dict:
         "verdict": verdict,
         "source": "DOL OFLC disclosure data, see data/sponsors/US_SOURCE.md" if (DATA / "US_SOURCE.md").exists() else "DOL OFLC disclosure data",
     }
+
+
+def by_title(title: str, top: int = 25, companies: list[str] | None = None) -> dict:
+    """Employers that sponsored this job title (its title family) on certified H-1B LCAs, most filings first.
+    Only employer/title groups with 3+ filings are in the data, so small sponsors of a title don't show."""
+    fam = title_family(title)
+    rows = [r for r in _rows("us_wages.csv") if r["title_family"] == fam and r["employer_norm"] != "*"]
+    if companies:
+        want = {normalize_company_name(c) for c in companies}
+        rows = [r for r in rows if r["employer_norm"] in want or any(r["employer_norm"].startswith(w + " ") for w in want)]
+    rows.sort(key=lambda r: -_int(r["n"]))
+    market = next((r for r in _rows("us_wages.csv") if r["employer_norm"] == "*" and r["title_family"] == fam), None)
+    similar = sorted({r["title_family"] for r in _rows("us_wages.csv") if fam and fam.split()[-1] in r["title_family"].split() and r["title_family"] != fam
+                      and all(w in r["title_family"] for w in fam.split()[:1])})[:8]
+    return {"title": title, "title_family": fam, "employers": len(rows),
+            "top": [{"employer": r["employer_norm"], "filings": _int(r["n"]), "p25": _int(r["p25"]), "p50": _int(r["p50"]), "p75": _int(r["p75"])} for r in rows[:top]],
+            "market": {k: _int(market[k]) for k in ("n", "p25", "p50", "p75")} if market else None,
+            "similar_titles": similar,
+            "note": "Certified H-1B LCAs with this title family, groups of 3+ only. Base wages as declared; not total comp."}
 
 
 def _period(rows: list[dict]) -> str | None:
@@ -215,7 +235,19 @@ def main(argv=None) -> int:
     e = sub.add_parser("employer"); e.add_argument("name", nargs="+"); e.add_argument("--title")
     c = sub.add_parser("compare"); c.add_argument("names", nargs="+"); c.add_argument("--title")
     t = sub.add_parser("timeline"); t.add_argument("--file", default=str(me_dir() / "immigration.yaml")); t.add_argument("--today")
+    ti = sub.add_parser("title"); ti.add_argument("title", nargs="+"); ti.add_argument("--top", type=int, default=25); ti.add_argument("--companies")
     a = ap.parse_args(argv)
+    if a.cmd == "title":
+        r = by_title(" ".join(a.title), a.top, [c.strip() for c in a.companies.split(",")] if a.companies else None)
+        print(f"'{r['title']}' (family: {r['title_family']}): {r['employers']} employers with 3+ certified H-1B filings")
+        if r["market"]:
+            m = r["market"]
+            print(f"market: n={m['n']}  p25 {m['p25']:,}  p50 {m['p50']:,}  p75 {m['p75']:,}")
+        for x in r["top"]:
+            print(f"  {x['filings']:>5}  {x['employer'][:40]:<40} p50 {x['p50']:>9,}  (p25 {x['p25']:,} / p75 {x['p75']:,})")
+        if r["similar_titles"]:
+            print("similar titles in the data: " + "; ".join(r["similar_titles"]))
+        return 0
     if a.cmd == "employer":
         print(json.dumps(employer(" ".join(a.name), a.title), indent=1))
     elif a.cmd == "compare":

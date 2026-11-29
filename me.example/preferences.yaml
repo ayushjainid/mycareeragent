@@ -19,6 +19,7 @@ pay:
 
 needs_sponsorship: true     # true hides roles whose posting excludes visa holders
 min_sponsor_filings: 1      # US: employer must have filed at least this many H-1B petitions (0 to disable)
+green_card: normal          # important | normal | off: how much an employer's PERM (green card) record moves the ranking
 
 companies:
   prefer: []                # names to boost

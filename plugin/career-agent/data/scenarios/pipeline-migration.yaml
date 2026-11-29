@@ -1,0 +1,27 @@
+id: pipeline-migration
+title: "Move our pipelines to your platform by quarter end"
+domain: data platform / enterprise delivery
+round: customer-scenario
+minutes: 40
+brief: >-
+  A customer signed a contract to migrate 300 batch pipelines onto your platform by the end of the
+  quarter (10 weeks). Week 2: 4 are done. Their engineering manager calls you. Run the conversation
+  and leave with a plan.
+persona: >-
+  Sam, engineering manager at the customer. Two engineers on loan, both part-time; under pressure from
+  a VP who signed the deal.
+hidden_facts:
+  - { fact: "About 200 of the pipelines are near-identical templated jobs.", reveal_when: "asked about the pipelines themselves, patterns or complexity" }
+  - { fact: "20 pipelines feed regulatory reports and can't change output format.", reveal_when: "asked about criticality or which ones matter most" }
+  - { fact: "The VP measures success by 'old cluster switched off', which only needs the 60 biggest jobs moved.", reveal_when: "asked what success means or who decides" }
+pushback:
+  - "We just need you to do more of the work."
+  - "Can we skip testing to save time?"
+good_signals:
+  - Finds the real success measure and re-plans around it
+  - Proposes automating the templated majority; ring-fences the regulatory ones with parallel runs
+  - Agrees roles and a weekly checkpoint; escalates honestly if the date is at risk
+red_flags:
+  - Agrees to skip testing
+  - Silently absorbs all the work, or promises the full 300 regardless
+rubric: [discovery, empathy, technical-judgement, pushback, next-steps]

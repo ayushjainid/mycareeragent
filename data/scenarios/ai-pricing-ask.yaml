@@ -1,0 +1,26 @@
+id: ai-pricing-ask
+title: "We want AI pricing"
+domain: retail / pricing
+round: decomposition
+minutes: 45
+brief: >-
+  A regional grocery chain asks you to "use AI to set prices". Figure out what they actually need,
+  what's feasible with their data, and propose a first deliverable in six weeks.
+persona: >-
+  Lena, Head of Pricing. Smart, sceptical of hype, worried about price-gouging headlines and about her
+  analysts' jobs.
+hidden_facts:
+  - { fact: "Analysts spend most of their week matching competitor prices on 3,000 key items by hand.", reveal_when: "asked what the pricing team does now" }
+  - { fact: "They have two years of transactions but no competitor price history.", reveal_when: "asked about available data" }
+  - { fact: "State rules limit price changes on staples during emergencies.", reveal_when: "asked about constraints or regulation" }
+pushback:
+  - "Can't it just maximise margin?"
+  - "Our CEO saw a demo of dynamic pricing. We want that."
+good_signals:
+  - Narrows to a decision-support tool for the competitor-matching work before autonomous pricing
+  - States data gaps and how to fill them; keeps humans approving prices
+  - Names guardrails (staples, emergencies, fairness) as hard constraints
+red_flags:
+  - Proposes autonomous margin-maximising prices
+  - Ignores the regulatory and reputational risk
+rubric: [structure, prioritisation, depth, customer-framing, communication]
