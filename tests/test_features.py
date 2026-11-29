@@ -70,7 +70,10 @@ def test_build_us_from_sample(tmp_path):
     (tmp_path / "perm.csv").write_text("CASE_STATUS,DECISION_DATE,RECEIVED_DATE,EMP_BUSINESS_NAME,PWD_SOC_CODE\n"
                                        "Certified,2026-05-01,2025-09-01,Acme Inc,15-1252\nDenied,2026-06-01,2025-10-01,Acme Inc,15-1252\n")
     (tmp_path / "sponsors.csv").write_text("country,employer_norm,employer_name,filings\nGB,ACME,Acme Ltd,1\nUS,OLD,Old,9\n")
-    assert build_us.main(["--lca", str(tmp_path / "lca.csv"), "--perm", str(tmp_path / "perm.csv"), "--out", str(tmp_path)]) == 0
+    # The same file twice stands in for overlapping quarterly releases: cases must not double.
+    (tmp_path / "lca.csv").write_text("CASE_NUMBER," + (tmp_path / "lca.csv").read_text().replace("\nCertified", "\nX,Certified").replace("X,", "I-1,", 1)
+                                      .replace("X,", "I-2,", 1).replace("X,", "I-3,", 1).replace("X,", "I-4,", 1))
+    assert build_us.main(["--lca", str(tmp_path / "lca.csv"), "--lca", str(tmp_path / "lca.csv"), "--perm", str(tmp_path / "perm.csv"), "--out", str(tmp_path)]) == 0
     lca = list(csv.DictReader((tmp_path / "us_lca.csv").open()))
     assert lca[0]["employer_norm"] == "ACME" and lca[0]["filings"] == "3"
     perm = list(csv.DictReader((tmp_path / "us_perm.csv").open()))
@@ -88,6 +91,8 @@ def test_latest_dol_urls_picks_newest_release():
     u = latest_dol_urls.latest(html)
     assert u["LCA"] == ["https://www.dol.gov/f/LCA_Disclosure_Data_FY2026_Q1.xlsx"]
     assert len(u["PERM"]) == 2 and all("FY2026_Q1" in x for x in u["PERM"])
+    q = latest_dol_urls.latest(html + '<a href="/f/LCA_Disclosure_Data_FY2026_Q2.xlsx">q2</a>')
+    assert [x.rsplit("_", 1)[-1] for x in q["LCA"]] == ["Q1.xlsx", "Q2.xlsx"]
 
 
 # ------------------------------------------------------------------ offers

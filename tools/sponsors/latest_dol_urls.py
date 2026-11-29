@@ -4,8 +4,10 @@
     python tools/sponsors/latest_dol_urls.py page.html        # from a saved page
     curl -s https://www.dol.gov/agencies/eta/foreign-labor/performance | python tools/sponsors/latest_dol_urls.py -
 
-Output (shell-friendly): LCA_URL=<url> and one PERM_URL=<url> per PERM file of the newest release
-(OFLC publishes separate files for the old and the new Form ETA-9089).
+Output (shell-friendly): one LCA_URL=<url> and one PERM_URL=<url> per file of the newest fiscal year,
+every quarter of it. OFLC has published both cumulative and quarter-only files over the years, and
+separate PERM files for the old and new Form ETA-9089, so the builder takes them all and
+de-duplicates by case number.
 """
 from __future__ import annotations
 
@@ -26,8 +28,8 @@ def latest(html: str) -> dict[str, list[str]]:
     for kind, items in found.items():
         if not items:
             continue
-        best = max(k for k, _ in items)
-        out[kind] = sorted({u for k, u in items if k == best})
+        fy = max(k[0] for k, _ in items)
+        out[kind] = sorted({u for k, u in items if k[0] == fy})
     return out
 
 
@@ -37,7 +39,7 @@ def main() -> int:
     if not urls:
         print("no disclosure files found on the page", file=sys.stderr)
         return 1
-    for u in urls.get("LCA", [])[:1]:
+    for u in urls.get("LCA", []):
         print(f"LCA_URL={u}")
     for u in urls.get("PERM", []):
         print(f"PERM_URL={u}")

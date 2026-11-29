@@ -32,6 +32,7 @@ from common.names import normalize_company_name  # noqa: E402
 from common.titles import title_family  # noqa: E402
 
 LCA_COLUMNS = {
+    "case_number": ["CASE_NUMBER"],
     "case_status": ["CASE_STATUS"],
     "decision_date": ["DECISION_DATE"],
     "received_date": ["RECEIVED_DATE", "CASE_SUBMITTED"],
@@ -46,6 +47,7 @@ LCA_COLUMNS = {
 LCA_REQUIRED = {"case_status", "employer_name", "visa_class"}
 
 PERM_COLUMNS = {
+    "case_number": ["CASE_NUMBER"],
     "case_status": ["CASE_STATUS"],
     "decision_date": ["DECISION_DATE"],
     "received_date": ["RECEIVED_DATE"],
@@ -104,6 +106,16 @@ def load(path: Path, spec, required, label):
     df["status"] = df["case_status"].fillna("").str.upper().str.strip()
     df["soc"] = df["soc_code"].fillna("").str.strip().str[:7]
     return df[df["employer_norm"] != ""]
+
+
+def dedupe(df):
+    """Cumulative and quarterly files overlap: keep one row per case number (the latest decision)."""
+    if "case_number" not in df or df["case_number"].isna().all():
+        return df
+    import pandas as pd
+    df = df.assign(_d=pd.to_datetime(df["decision_date"], errors="coerce")).sort_values("_d")
+    with_id = df[df["case_number"].notna()].drop_duplicates("case_number", keep="last")
+    return pd.concat([with_id, df[df["case_number"].isna()]], ignore_index=True).drop(columns="_d")
 
 
 def _period(dates) -> tuple[str | None, str | None]:
@@ -208,18 +220,19 @@ def refresh_sponsors(sponsors: Path, lca_rows: list[dict]) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--lca", type=Path)
+    ap.add_argument("--lca", type=Path, action="append", default=[], help="repeatable: every quarterly file of the fiscal year")
     ap.add_argument("--perm", type=Path, action="append", default=[], help="repeatable: OFLC publishes old- and new-form PERM files")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "data" / "sponsors")
     a = ap.parse_args(argv)
     if not a.lca and not a.perm:
         ap.error("give --lca and/or --perm")
     if a.lca:
-        df = load(a.lca, LCA_COLUMNS, LCA_REQUIRED, "LCA file")
+        import pandas as pd
+        df = dedupe(pd.concat([load(p, LCA_COLUMNS, LCA_REQUIRED, f"LCA file {p.name}") for p in a.lca], ignore_index=True))
         lca = summarise_lca(df)
         write(a.out / "us_lca.csv", lca)
         n = refresh_sponsors(a.out / "sponsors.csv", lca)
-        print(f"{a.lca.name}: {len(df)} rows -> {len(lca)} employers; {n} with computer-occupation H-1B filings")
+        print(f"LCA ({', '.join(p.name for p in a.lca)}): {len(df)} cases -> {len(lca)} employers; {n} with computer-occupation H-1B filings")
         try:
             wages = summarise_wages(df)
             write(a.out / "us_wages.csv", wages)
@@ -229,9 +242,10 @@ def main(argv=None) -> int:
     if a.perm:
         import pandas as pd
         frames = [load(p, PERM_COLUMNS, PERM_REQUIRED, f"PERM file {p.name}") for p in a.perm]
-        perm = summarise_perm(pd.concat(frames, ignore_index=True))
+        df = dedupe(pd.concat(frames, ignore_index=True))
+        perm = summarise_perm(df)
         write(a.out / "us_perm.csv", perm)
-        print(f"PERM: {sum(len(f) for f in frames)} cases -> {len(perm)} employers")
+        print(f"PERM ({', '.join(p.name for p in a.perm)}): {len(df)} cases -> {len(perm)} employers")
     return 0
 
 
