@@ -50,11 +50,12 @@ jobs:
           [ ${#args[@]} -gt 0 ] || { echo "nothing to build"; exit 0; }
           python tools/sponsors/build_us.py "${args[@]}"
           { echo "Source files:"; cut -d= -f2- urls.env | sed 's#.*/#- #'; } > data/sponsors/US_SOURCE.md
+          python tools/plugin/build.py   # the plugin ships its own copy of data/
       - name: Commit if changed
         run: |
           git config user.name "career-agent-data[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sponsors
+          git add data/sponsors plugin/career-agent
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Refresh US sponsor, PERM and wage data from DOL disclosure files"
           git push
