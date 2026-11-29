@@ -68,7 +68,7 @@ export async function fetchAny(ref: BoardRef, opts: FetchOpts = {}): Promise<Boa
 
 export async function fetchBoard(ref: BoardRef, fetcher: typeof fetch = fetch): Promise<NormalizedJob[]> {
   const res = await fetcher(boardUrl(ref), {
-    headers: { accept: "application/json", "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)" },
+    headers: { accept: "application/json", "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)" },
   });
   // A 404 means the board was removed or renamed. Throw rather than return [], so ingestion
   // never mass-closes a company's jobs because of a bad board token.

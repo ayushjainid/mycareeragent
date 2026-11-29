@@ -8230,7 +8230,7 @@ async function robotsAllows(url, f = fetch) {
   if (!cache.has(key)) {
     cache.set(key, (async () => {
       try {
-        const r = await f(`${u.origin}/robots.txt`, { headers: { "user-agent": `${BOT_NAME}/0.1 (+https://github.com/ayushjainid/career-agent)` }, redirect: "follow" });
+        const r = await f(`${u.origin}/robots.txt`, { headers: { "user-agent": `${BOT_NAME}/0.1 (+https://github.com/ayushjainid/mycareeragent)` }, redirect: "follow" });
         if (!r.ok) await r.body?.cancel().catch(() => {
         });
         if (r.status >= 400 && r.status < 500) return { rules: [], delayMs: 0 };
@@ -8294,7 +8294,7 @@ function guardedDescription(parts) {
 // src/ats/more.ts
 var BoardGoneError = class extends Error {
 };
-var UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "application/json" };
+var UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
 var TECH_TITLE = /\b(engineer|engineering|developer|software|programmer|data|scientist|science|machine learning|\bml\b|\bai\b|analytics|analyst|architect|devops|sre|site reliability|platform|infrastructure|cloud|security|cyber|product manager|technical|technology|qa|quality assurance|test|sdet|firmware|embedded|mobile|ios|android|frontend|front-end|backend|back-end|full[- ]?stack|database|network)\b/i;
 var isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var str = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
@@ -8547,7 +8547,7 @@ async function fetchRecruitee(company, opts = {}) {
 }
 
 // src/ats/sites.ts
-var UA2 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "application/json" };
+var UA2 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
 var isObj2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var str2 = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
 var num2 = (v) => typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null;
@@ -8861,7 +8861,7 @@ async function fetchOracle(board, opts = {}) {
 }
 
 // src/ats/feeds.ts
-var UA3 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)" };
+var UA3 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)" };
 var isObj3 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var str3 = (v) => typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null;
 var num3 = (v) => typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null;
@@ -9389,7 +9389,7 @@ async function fetchAny(ref, opts = {}) {
 }
 async function fetchBoard(ref, fetcher = fetch) {
   const res = await fetcher(boardUrl(ref), {
-    headers: { accept: "application/json", "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)" }
+    headers: { accept: "application/json", "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)" }
   });
   if (!res.ok) await res.body?.cancel().catch(() => {
   });
@@ -9541,7 +9541,7 @@ function parseAshby(body) {
 
 // src/freehire.ts
 var FREEHIRE_API = process.env.FREEHIRE_API_URL ?? "https://freehire.me";
-var UA4 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "application/json" };
+var UA4 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
 var PLACE2 = { us: "United States", gb: "United Kingdom", ie: "Ireland", ca: "Canada", it: "Italy" };
 var isObj5 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 var str5 = (v) => typeof v === "string" && v.trim() ? v.trim() : null;
@@ -9856,7 +9856,7 @@ async function main() {
   }
   if (cmd === "fetch") {
     const url = positional[0];
-    const r = await politeFetch(fetch)(url, { headers: { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "text/html,application/json" } });
+    const r = await politeFetch(fetch)(url, { headers: { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "text/html,application/json" } });
     const body = await r.text();
     const jp = jobPostingsIn(body)[0];
     const { text, report } = guardPosting(jp && typeof jp.description === "string" ? `<h1>${jp.title ?? ""}</h1>${jp.description}` : body);

@@ -6,7 +6,7 @@ import { parsePayFromText, type NormalizedJob, type RemoteType } from "./core/in
 import { guardedDescription } from "./lib/html.js";
 
 export const FREEHIRE_API = process.env.FREEHIRE_API_URL ?? "https://freehire.me";
-const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "application/json" };
+const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
 const PLACE: Record<string, string> = { us: "United States", gb: "United Kingdom", ie: "Ireland", ca: "Canada", it: "Italy" };
 
 type Obj = Record<string, unknown>;

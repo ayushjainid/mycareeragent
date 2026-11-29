@@ -18,7 +18,7 @@ import { paceMs } from "../lib/robots.js";
 import { BoardGoneError, TECH_TITLE, type BoardResult, type FetchOpts } from "./more.js";
 import { SlowDownError, TARGET_ISO2 } from "./sites.js";
 
-const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)" };
+const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)" };
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null);

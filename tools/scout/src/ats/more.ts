@@ -37,7 +37,7 @@ export interface FetchOpts {
   fetcher?: typeof fetch;
 }
 
-const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "application/json" };
+const UA = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
 
 /** Titles worth a detail request on huge boards: the roles this app is for. */
 export const TECH_TITLE = /\b(engineer|engineering|developer|software|programmer|data|scientist|science|machine learning|\bml\b|\bai\b|analytics|analyst|architect|devops|sre|site reliability|platform|infrastructure|cloud|security|cyber|product manager|technical|technology|qa|quality assurance|test|sdet|firmware|embedded|mobile|ios|android|frontend|front-end|backend|back-end|full[- ]?stack|database|network)\b/i;

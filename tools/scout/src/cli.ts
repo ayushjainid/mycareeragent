@@ -219,7 +219,7 @@ async function main() {
   }
   if (cmd === "fetch") {
     const url = positional[0]!;
-    const r = await politeFetch(fetch)(url, { headers: { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/career-agent)", accept: "text/html,application/json" } });
+    const r = await politeFetch(fetch)(url, { headers: { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "text/html,application/json" } });
     const body = await r.text();
     const jp = jobPostingsIn(body)[0];
     const { text, report } = guardPosting(jp && typeof jp.description === "string" ? `<h1>${jp.title ?? ""}</h1>${jp.description}` : body);
