@@ -11,4 +11,12 @@ cv:
   letter: true               # write a cover letter when the posting accepts one
 schedule:
   morning_shortlist: true    # daily /scout + /rank
-  weekly_inbox: true         # weekly /inbox + /followup
+  watch: true                # /watch two or three times a day
+  weekly_inbox: true         # weekly /inbox + /followup + /signals + /digest
+  interviews:                # used by /schedule to propose times
+    time_zone: America/New_York
+    earliest: "09:30"
+    latest: "17:30"
+    avoid: []                # e.g. ["Mon 10:00-11:00"]
+    buffer_minutes: 15
+    max_per_day: 2

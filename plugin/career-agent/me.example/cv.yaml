@@ -1,0 +1,60 @@
+# Master CV. Every tailored CV is rendered from this file (Word, LaTeX or PDF), so keep it complete:
+# tailoring only selects, reorders and rephrases what is here, never adds to it.
+# Bullets: start with a verb, include the measurable result when there is one.
+
+basics:
+  name: Alex Example
+  headline: Senior Software Engineer
+  email: alex@example.com
+  phone: "+1 555 0100"
+  location: Seattle, WA, USA
+  links:
+    - { label: LinkedIn, url: "https://www.linkedin.com/in/example" }
+    - { label: GitHub, url: "https://github.com/example" }
+
+summary: >-
+  Senior software engineer with 6 years building data-heavy products end to end. Shipped internal AI
+  tools adopted by 500+ users; comfortable from prototype to production at petabyte scale.
+
+experience:
+  - company: Example Retail Corp
+    title: Senior Software Engineer
+    location: Seattle, WA
+    start: 2025-01
+    end: present
+    bullets:
+      - Built an LLM-based deck generator used by 500+ merchants, cutting prep time from days to minutes.
+      - Led the redesign of an ad-attribution pipeline processing 2 PB a day; cut cost 30%.
+    tags: [ai, llm, data, python, spark, leadership]
+  - company: Example Labs
+    title: Software Engineer
+    location: Bangalore, India
+    start: 2019-07
+    end: 2021-06
+    bullets:
+      - Built booking-search services in Java serving 50M requests a day.
+    tags: [java, backend, distributed-systems]
+
+education:
+  - school: Example University
+    degree: B.Tech, Computer Science
+    start: 2015
+    end: 2019
+
+skills:
+  - { group: Languages, items: [Python, TypeScript, Java, SQL] }
+  - { group: AI, items: [LLM apps, RAG, evaluation, prompt design] }
+  - { group: Data, items: [Spark, BigQuery, Kafka, Airflow] }
+  - { group: Cloud, items: [GCP, AWS, Kubernetes] }
+
+projects:
+  - name: Career Agent
+    url: "https://github.com/example/career-agent"
+    bullets:
+      - "Claude-native job-search agent: sourcing from 15+ job systems, ranking, tailored applications."
+    tags: [ai, agents]
+
+certifications: []
+awards: []
+languages:
+  - { language: English, level: Fluent }

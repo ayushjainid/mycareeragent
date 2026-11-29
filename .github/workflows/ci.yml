@@ -23,8 +23,12 @@ jobs:
           git diff --exit-code -- dist/scout.mjs || (echo "dist/scout.mjs is stale: run npm run build and commit it" && exit 1)
       - name: Python tools and framework checks
         run: |
-          pip install -r requirements.txt pytest
+          pip install -r requirements.txt pytest pandas
           python -m pytest -q tests
+      - name: Shared company registry
+        run: python tools/registry/validate.py
+      - name: Plugin build is up to date
+        run: python tools/plugin/build.py --check
       - name: No personal data committed
         run: |
-          if git ls-files | grep -E '^me/' ; then echo "me/ must not be committed to the framework repo"; exit 1; fi
+          if git ls-files | grep -E '^(me|plugin/career-agent/me)/' ; then echo "me/ must not be committed to the framework repo"; exit 1; fi

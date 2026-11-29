@@ -1,0 +1,13 @@
+# Companies to watch closely. /watch checks their job boards (several times a day if scheduled) and
+# alerts the first time a matching role appears; /signals reads their news feeds for hiring signals.
+# board: vendor:board, as in data/companies.csv (see .claude/skills/career-agent/sources.md).
+roles: [forward deployed, applied ai, solutions architect, ai engineer]   # any phrase, all its words in the title
+exclude: [intern, manager, director, sales]
+countries: [US]                                                       # remote roles always pass
+
+companies:
+  - name: Example AI
+    tier: 1
+    board: "greenhouse:exampleai"
+    feeds: ["https://example.com/blog/rss.xml"]
+    notes: why this company, who you know there

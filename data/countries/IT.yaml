@@ -1,0 +1,29 @@
+code: IT
+name: Italy
+currency: EUR
+paper: a4
+work_authorization:
+  permits:
+    - name: EU Blue Card (Carta Blu UE)
+      pay_minimum: { annual: 36300, currency: EUR, since: "2026-10-13", source: "ISTAT average gross annual salary, as applied for Carta Blu", note: "Approximate: tied to the ISTAT average and the sector's collective agreement (CCNL). Check before you apply." }
+      official: https://integrazionemigranti.gov.it/
+    - name: Work permit under the decreto flussi quotas
+      notes: Annual quotas; slower than the Blue Card for qualified roles.
+  sponsor_evidence: none public; read the posting and ask
+  posting_phrases:
+    no_sponsorship: ["cittadinanza ue", "cittadinanza europea", "permesso di soggiorno valido", "regolare permesso di soggiorno", "eu citizenship required"]
+    sponsorship: ["blue card", "carta blu", "relocation package", "visa support", "sponsorship"]
+  language_note: Many Milan tech roles work in English; customer-facing and public-sector roles usually need Italian (B2+).
+cv:
+  length_pages: [2, 3]
+  photo: optional (common in Italy; leave out for international companies)
+  personal_details: Date of birth and nationality are common but not required.
+  title: Curriculum Vitae
+  footer: "Autorizzo il trattamento dei miei dati personali ai sensi del Regolamento UE 2016/679 (GDPR) e del D.Lgs. 196/2003."
+  notes: Europass format is accepted but not required. Apply in Italian when the posting is in Italian.
+applications:
+  cover_letter: common ("lettera di presentazione")
+  notice_period_norm: set by the collective agreement (CCNL), often 1 to 3 months
+  salary_basis: RAL (gross annual), often paid over 13 or 14 months (tredicesima, quattordicesima)
+job_sources:
+  - { name: Cliclavoro (Ministry of Labour portal), url: "https://www.cliclavoro.gov.it" }

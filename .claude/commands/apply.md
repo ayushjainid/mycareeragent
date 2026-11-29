@@ -58,7 +58,11 @@ requirements, and concrete edits (`old` → `new` with a reason).
 Apply every grounding fix and every clear echo-trap rewrite. Apply other edits that make the
 application more specific. List what you didn't apply and why.
 
-## 5. Render and look
+## 5. Render, check, look
+
+Use the posting's country pack for paper size and footer (`--country <CODE>`, plus `--country-footer`
+for Italy) and add the portfolio paragraph (`/portfolio case <role>`) to the letter when a case study
+fits.
 
 ```
 python3 tools/cv/render.py me/applications/<key>/cv.yaml --out me/applications/<key>/cv \
@@ -67,7 +71,9 @@ python3 tools/cv/render.py --letter me/applications/<key>/letter.yaml --out me/a
 ```
 
 Open the PDFs as images (`pdftoppm -r 70 -png`) and check: no orphaned headings, nothing spilling to
-an extra page, the letter on one page. Fix the YAML and re-render if not.
+an extra page, the letter on one page. Then the ATS check on the files you'll upload:
+`python3 tools/cv/ats_check.py me/applications/<key>/cv.pdf --cv me/applications/<key>/cv.yaml --posting me/applications/<key>/posting.md --max-pages <cv.page_limit>`
+(and on `cv.docx` if Word is what the form takes). Fix every error; keyword gaps only with supported facts.
 
 ## 6. Answer sheet
 
@@ -88,6 +94,7 @@ Still needed from you: …
 Apply at: <employer URL>
 ```
 
-Offer `/fill <key>` if Claude in Chrome is available. Tracker: Next action "Submit application",
+Offer `/fill <key>` if Claude in Chrome is available, and `/referrals match --companies "<Company>"`
+if the user has contacts there (a referral before submitting beats one after). Tracker: Next action "Submit application",
 date today. When the user says it's submitted: Status Applied, Next action "Follow up if no reply",
 date +7 days.

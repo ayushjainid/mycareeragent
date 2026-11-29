@@ -1,0 +1,28 @@
+code: CA
+name: Canada
+currency: CAD
+paper: letter
+work_authorization:
+  permits:
+    - name: LMIA-based work permit
+      notes: Employer gets a Labour Market Impact Assessment; the Global Talent Stream is the fast lane for tech roles.
+      official: https://www.canada.ca/en/employment-social-development/services/foreign-workers.html
+    - name: Express Entry (permanent residence)
+      official: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html
+  sponsor_evidence: ESDC positive LMIA employers list (data/sponsors/sponsors.csv, country CA)
+  posting_phrases:
+    no_sponsorship: ["must be legally entitled to work in canada", "canadian citizen or permanent resident", "no sponsorship", "unable to sponsor"]
+    sponsorship: ["lmia", "global talent stream", "work permit support", "visa sponsorship"]
+cv:
+  length_pages: [1, 2]
+  photo: never
+  personal_details: No photo, date of birth or marital status.
+  title: Resume
+  notes: Canadian or US spelling both fine; French helps in Quebec and federal roles.
+applications:
+  cover_letter: common
+  notice_period_norm: 2 weeks
+  pay_transparency: Required in British Columbia (since Nov 2023) and Ontario (since Jan 2026) job postings.
+  salary_basis: annual gross
+job_sources:
+  - { name: Job Bank, url: "https://www.jobbank.gc.ca" }

@@ -21,6 +21,8 @@ argument-hint: "<company or key> [round: screen | technical | system design | be
    - **Questions to ask** (5–7), specific to what the research found.
    - **Logistics:** time zone, format, who, what to have open. Sponsorship timing questions use the
      answer bank's wording.
-4. Offer a mock round: ask one question at a time, wait, give short feedback against the STAR
-   structure and the role's needs.
-5. After the interview: offer a thank-you draft in Gmail (same day) and `/outcome`.
+4. Offer a mock round (`/mock <type> <company>`), scored on the rubric in
+   `.claude/skills/career-agent/interviews.md` and logged so the trend shows. For practical coding
+   rounds, `/practice` in the same format.
+5. After the interview: `/debrief <company> <round>` (questions asked, gaps, thank-you drafts) and
+   `/outcome`. Scheduling requests: `/schedule`.

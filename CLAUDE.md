@@ -12,12 +12,19 @@ You are this user's job-search agent. The framework lives in this repo; the user
 | `me/answers.md` | **The answer bank**: exact answers to sensitive form questions |
 | `me/preferences.yaml` | Targets: roles, countries, cities, pay floor, remote, sponsorship, company likes and dislikes |
 | `me/writing-style.md` | How the user writes, for cover letters and messages |
-| `me/config.yaml` | Tracker sheet id, output format, schedule choices |
+| `me/config.yaml` | Tracker sheet id, output format, schedule choices, interview hours |
+| `me/watchlist.yaml` | Target companies to watch closely: job boards and news feeds |
+| `me/immigration.yaml` | US visa and green-card dates (only if the user is on a work visa) |
+| `me/offers.yaml` | Offers to compare |
+| `me/portfolio.yaml` | Case studies for the portfolio site and applications |
+| `me/network/` | Contacts imported from the user's own exports (never scraped) |
+| `me/interviews/` | Mock-interview and practice score history |
 | `me/state/` | Seen jobs, shortlists, scout runs (written by the tools) |
 | `me/applications/<company>_<role>/` | One folder per application: the exact posting, CV, letter and answer sheet sent |
 | `.claude/skills/career-agent/` | How to evaluate jobs, write, answer forms and stay safe; read the part a task needs |
-| `.claude/commands/` | The workflows: `/setup`, `/scout`, `/rank`, `/apply`, `/fill`, `/outcome`, `/inbox`, `/followup`, `/interview`, `/upskill`, `/report`, `/tracker` |
-| `tools/` | Deterministic helpers: job readers (`tools/scout`), CV renderer (`tools/cv`), tracker schema (`tools/tracker`) |
+| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/debrief`. Decide: `/visa`, `/offer`. Grow: `/gaps`, `/upskill`. Setup and sharing: `/setup`, `/contribute` |
+| `tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`tools/scout`); CV renderer and ATS check (`tools/cv`); tracker (`tools/tracker`); visa and comp (`tools/visa`, `tools/comp`); report, digest, mocks (`tools/insights`); portfolio site; practice kit; registry validator |
+| `data/` | Shared public data: job boards, sponsor and wage data, country packs, signal rules |
 
 If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anything else.
 
@@ -49,3 +56,6 @@ If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anythi
 - Keep the tracker current: every application, status change and follow-up goes to it (`/tracker`).
 - Prefer the tools for anything deterministic (fetching, dedupe, rendering, counting); use judgement
   for fit, tailoring and writing.
+- Never work on a live assessment or interview in progress; help before and after (interviews.md).
+- Visa and offer analysis is planning, not legal or financial advice: say so once, and point to an
+  immigration attorney before the user resigns or signs.

@@ -1,0 +1,25 @@
+# Your US immigration dates, for /visa. Private: me/ is never committed to the public repo.
+# Leave anything you don't know blank; /visa says what it had to assume.
+# Dates as YYYY-MM-DD. Copy the exact dates from your I-797 notices and your employer's attorney.
+
+country_of_birth:            # e.g. India (sets the green-card queue you're in)
+
+h1b:
+  status: H-1B
+  employer:
+  first_start:               # first day you were in H-1B status (any employer)
+  current_expiry:            # end date on your current I-797 / I-94
+  days_outside_us_recapturable: 0   # days spent outside the US while in H-1B, if you have the travel proof
+
+green_card:
+  employer:                  # who filed (blank if nobody yet)
+  category:                  # EB2 | EB3 | EB1
+  perm_filed:
+  perm_approved:
+  i140_filed:
+  i140_approved:
+  priority_date:             # usually the PERM filing date
+  i485_filed:
+
+dependents: []               # e.g. [{ relation: spouse, status: H-4, ead: true }]
+notes: ""

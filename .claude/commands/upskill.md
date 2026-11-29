@@ -5,8 +5,10 @@ argument-hint: "[--days 30]"
 
 # /upskill
 
-1. Collect evidence from the last N days: evaluations in `me/applications/*/`, `/rank` notes in
-   `me/state/seen.json` (status ranked or skip, with notes), and rejection notes in the tracker.
+1. Collect evidence from the last N days: `node tools/scout/dist/scout.mjs gaps --days N` (the skill
+   heatmap across postings), evaluations in `me/applications/*/`, `/rank` notes in `me/state/seen.json`
+   (status ranked or skip, with notes), rejection notes in the tracker, and the weakest dimensions in
+   `python3 tools/insights/mocks.py trend`.
 2. Count recurring gaps: required skills the user lacks, missing experience types (scale, domain,
    leadership), and certifications that show up as required. Separate **real gaps** from **wording
    gaps** (the user has it but `me/cv.yaml` doesn't say so; fix those now with the user's confirmation).

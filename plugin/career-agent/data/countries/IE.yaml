@@ -1,0 +1,27 @@
+code: IE
+name: Ireland
+currency: EUR
+paper: a4
+work_authorization:
+  permits:
+    - name: Critical Skills Employment Permit
+      pay_minimum: { annual: 40904, currency: EUR, since: "2026-03-01", source: "Department of Enterprise, Tourism and Employment", note: "With a relevant degree; without one the minimum is €68,911." }
+      official: https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/
+    - name: General Employment Permit
+      pay_minimum: { annual: 36605, currency: EUR, since: "2026-03-01", source: "Department of Enterprise, Tourism and Employment" }
+      official: https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/general-employment-permit/
+  sponsor_evidence: DETE employment permits issued by company (data/sponsors/sponsors.csv, country IE)
+  posting_phrases:
+    no_sponsorship: ["must be eligible to work in ireland", "stamp 4 required", "eu/eea citizens only", "unable to sponsor", "no sponsorship"]
+    sponsorship: ["critical skills", "employment permit", "visa sponsorship", "we sponsor"]
+cv:
+  length_pages: [2, 2]
+  photo: never
+  personal_details: No photo or date of birth.
+  title: CV
+applications:
+  cover_letter: common
+  notice_period_norm: 1 month
+  salary_basis: annual gross
+job_sources:
+  - { name: JobsIreland, url: "https://jobsireland.ie" }

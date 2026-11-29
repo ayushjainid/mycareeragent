@@ -70,15 +70,24 @@ Ask: Google Sheets (recommended) or a local CSV only.
   the sheet.
 - **CSV:** set `tracker.backend: csv`. The record is `me/state/applications.csv`.
 
-## 6. Connections and schedule (optional, ask once each)
+## 6. Optional modules (ask once each; each takes a few minutes)
+
+- **Watchlist** (`/watch`, `/signals`): 10–30 target companies with their job boards and news feeds,
+  into `me/watchlist.yaml`.
+- **US visa timeline** (`/visa`), if the user is on a work visa: dates into `me/immigration.yaml`.
+- **Contacts** (`/referrals import`): their LinkedIn data export and/or Google Contacts CSV.
+- **Portfolio** (`/portfolio add`): one or two case studies.
+
+## 7. Connections and schedule (optional, ask once each)
 
 - Gmail connector: lets `/inbox` read application replies and draft follow-ups (drafts only).
 - Google Calendar connector: lets `/interview` see interview times.
 - Claude in Chrome: lets `/fill` fill application forms (never on linkedin.com; never submits).
-- Scheduled tasks: a weekday morning `/scout` + `/rank`, and a weekly `/inbox` + `/followup`. Create
-  them with the session's scheduling tools if the user says yes; use times outside 6–9am Pacific.
+- Scheduled tasks: a weekday morning `/scout` + `/rank`; `/watch` two or three times a day; a weekly
+  `/inbox` + `/followup` + `/signals` + `/digest`. Create them with the session's scheduling tools if the
+  user says yes; use times outside 6–9am Pacific.
 
-## 7. Finish
+## 8. Finish
 
 Run `node tools/scout/dist/scout.mjs run --limit 20` as a first scout. Summarise in three lines: what's
 in `me/`, where the tracker is, and how many candidates the first scout found ("run /rank to score

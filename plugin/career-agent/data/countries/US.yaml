@@ -1,0 +1,29 @@
+code: US
+name: United States
+currency: USD
+paper: letter
+work_authorization:
+  permits:
+    - name: H-1B (specialty occupation)
+      notes: Transfers between employers skip the lottery. See /visa for the six-year clock and green-card portability.
+      official: https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations
+    - name: Green card (EB-1/EB-2/EB-3 via PERM and I-140)
+      official: https://www.uscis.gov/green-card/green-card-eligibility/green-card-for-employment-based-immigrants
+  sponsor_evidence: DOL LCA and PERM disclosure data (data/sponsors/us_*.csv)
+  posting_phrases:
+    no_sponsorship: ["without sponsorship", "unable to sponsor", "not able to sponsor", "will not sponsor", "u.s. citizens only", "us person", "green card holders only", "must be authorized to work in the united states without"]
+    sponsorship: ["visa sponsorship available", "we sponsor", "h-1b transfer", "sponsorship is available"]
+    clearance: ["security clearance", "ts/sci", "public trust", "secret clearance"]
+cv:
+  length_pages: [1, 2]
+  photo: never
+  personal_details: Leave out date of birth, marital status, nationality and photo.
+  title: Resume
+  notes: Results-first bullets with numbers; US spelling.
+applications:
+  cover_letter: optional at most companies; useful when the role is a stretch or a career change.
+  notice_period_norm: 2 weeks
+  pay_transparency: Postings in CA, CO, NY, WA, IL and some other states must show a pay range.
+  salary_basis: annual base; total comp = base + bonus + equity
+job_sources:
+  - { name: USAJOBS, url: "https://www.usajobs.gov", note: "Federal jobs; most require citizenship." }

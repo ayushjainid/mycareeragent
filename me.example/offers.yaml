@@ -1,0 +1,32 @@
+# Offers to compare with /offer. Private. Numbers in the offer's currency, per year unless noted.
+target:
+  total: 300000              # your year-1 total-comp goal
+
+current:                     # your job today, as the baseline
+  company: Current Co
+  base: 180000
+  bonus_target_pct: 10
+  equity: { type: rsu, grant_value: 120000, vest_years: 4, schedule: [25, 25, 25, 25] }
+
+offers:
+  - company: Example AI
+    title: Forward Deployed Engineer
+    level: Senior
+    location: Remote US
+    base: 225000
+    bonus_target_pct: 0
+    sign_on: 30000            # paid in year 1
+    relocation: 0
+    equity:
+      type: options           # rsu | options
+      shares: 40000
+      strike: 4.10
+      preferred_price: 18.50  # latest preferred share price (ask the recruiter)
+      vest_years: 4
+      schedule: [25, 25, 25, 25]
+      private: true
+      liquidity_discount_pct: 40
+    benefits_value: 8000      # 401k match and similar you'd otherwise pay for
+    deadline: 2026-12-15
+    visa: { h1b_transfer: yes, green_card_starts: "after 6 months", premium_processing: yes }
+    notes: ""

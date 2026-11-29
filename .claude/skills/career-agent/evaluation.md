@@ -10,7 +10,9 @@ evaluation. Report a FAIL with the quoted line from the posting, never silently.
 ## Gate 1: eligibility
 
 Read the posting's eligibility, work-rights or "who can apply" text **verbatim**, and compare it with
-the user's work authorization for that country (from `me/answers.md`).
+the user's work authorization for that country (from `me/answers.md`). The country pack
+(`data/countries/<CODE>.yaml`, see countries.md) lists the phrases that usually signal each case there,
+and the permit's pay minimum; check posted pay against it.
 
 | Posting says | Verdict |
 |---|---|

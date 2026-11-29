@@ -1,0 +1,25 @@
+# Hiring-signal rules for `scout signals`. A feed item matching any phrase in a rule gets the rule's
+# category and weight. Phrases match whole words, case-insensitively, in the item's title and summary.
+# Copy this file to me/signals.yaml to tune it for yourself; PRs that improve the shared rules welcome.
+rules:
+  - category: funding
+    weight: 3
+    phrases: [raises, raised, "series a", "series b", "series c", "series d", "series e", "funding round", "growth round", valuation, "led by", "new funding", "strategic investment"]
+  - category: team-building
+    weight: 3
+    phrases: ["we're hiring", "we are hiring", "join our team", "building a team", "new team", "forward deployed", "applied ai team", "solutions engineering", "expanding our", "grow the team", "now hiring"]
+  - category: new-office
+    weight: 2
+    phrases: ["new office", "opening an office", "expands to", "expanding to", "new york office", "nyc office", hub, headquarters]
+  - category: launch
+    weight: 2
+    phrases: [introducing, launch, launches, launched, "now available", "generally available", "general availability", "public beta", "announcing"]
+  - category: enterprise-push
+    weight: 2
+    phrases: ["enterprise customers", "fortune 500", partnership, partners, "strategic partnership", "go-to-market", "customer success", deployment, deployments]
+  - category: leadership
+    weight: 1
+    phrases: ["appoints", "joins as", "new chief", "names new", "hires former", "vp of", "head of"]
+  - category: caution
+    weight: -3
+    phrases: [layoffs, "laid off", restructuring, "hiring freeze", "workforce reduction", "reduction in force"]

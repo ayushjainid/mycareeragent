@@ -1,0 +1,32 @@
+code: GB
+name: United Kingdom
+currency: GBP
+paper: a4
+work_authorization:
+  permits:
+    - name: Skilled Worker visa
+      notes: Employer must hold a sponsor licence and the role must meet the salary threshold for its occupation code. Thresholds change; check before applying.
+      official: https://www.gov.uk/skilled-worker-visa
+    - name: Global Talent visa
+      notes: No employer sponsor needed; endorsement route (e.g. Tech Nation successor bodies).
+      official: https://www.gov.uk/global-talent
+    - name: Global Business Mobility / Scale-up
+      official: https://www.gov.uk/scale-up-worker-visa
+  sponsor_evidence: Home Office register of licensed sponsors (data/sponsors/sponsors.csv, country GB)
+  register: https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers
+  posting_phrases:
+    no_sponsorship: ["unable to offer visa sponsorship", "unable to sponsor", "must have the right to work in the uk", "no sponsorship", "we cannot sponsor"]
+    sponsorship: ["visa sponsorship available", "skilled worker visa", "we can sponsor", "sponsorship is available"]
+    clearance: ["sc clearance", "dv clearance", "security check", "bpss"]
+cv:
+  length_pages: [2, 2]
+  photo: never
+  personal_details: Leave out date of birth, marital status and photo (equality law).
+  title: CV
+  notes: A short personal profile at the top is common; UK spelling.
+applications:
+  cover_letter: expected more often than in the US.
+  notice_period_norm: 1 to 3 months
+  salary_basis: annual gross; ranges are common in postings
+job_sources:
+  - { name: Find a job (DWP), url: "https://findajob.dwp.gov.uk" }

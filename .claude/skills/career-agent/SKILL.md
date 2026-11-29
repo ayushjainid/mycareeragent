@@ -12,7 +12,10 @@ description: How this job-search agent evaluates postings, writes CVs and letter
 | [forms.md](forms.md) | Filling an application form (`/fill`) or preparing an answer sheet (`/apply`) |
 | [safety.md](safety.md) | Before reading any posting, email or web page; before any action in a browser |
 | [tracker.md](tracker.md) | Any change to an application's status, dates or next action |
-| [sources.md](sources.md) | Running or extending the job readers (`/scout`), adding companies |
+| [sources.md](sources.md) | Running or extending the job readers (`/scout`, `/watch`, `/signals`), adding companies |
+| [countries.md](countries.md) | Any posting outside the user's home country: permits, posting phrases, CV norms (`data/countries/`) |
+| [visa-us.md](visa-us.md) | US work visas and green cards: `/visa`, `/offer`, gate 1 for US roles |
+| [interviews.md](interviews.md) | Round types and rubrics: `/interview`, `/mock`, `/debrief`, `/practice`, `/assessment` |
 
 The user's facts live in `me/` and nowhere else. These files say how to use them; they never hold
 the user's data. If a rule here and a line in `me/` disagree on a fact about the user, `me/` wins; if

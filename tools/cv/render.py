@@ -57,7 +57,8 @@ def fmt_date(v) -> str:
 
 def span(item: dict) -> str:
     a, b = fmt_date(item.get("start")), fmt_date(item.get("end"))
-    return f"{a} – {b}" if a and b else a or b
+    # Plain hyphen: ATS parsers read "Jan 2020 - Mar 2022" as a range; an en dash trips some of them.
+    return f"{a} - {b}" if a and b else a or b
 
 
 def bullet_text(t) -> str:
@@ -88,6 +89,21 @@ def _rule(paragraph, color: str):
     ppr.append(bdr)
 
 
+def _paper(sec, tpl: dict) -> None:
+    from docx.shared import Mm
+    if tpl.get("paper") == "a4":
+        sec.page_width, sec.page_height = Mm(210), Mm(297)
+
+
+def _footer_docx(doc, tpl: dict) -> None:
+    if tpl.get("footer"):
+        fp = doc.add_paragraph()
+        fp.paragraph_format.space_before = Pt(10)
+        r = fp.add_run(str(tpl["footer"]))
+        r.font.size = Pt(7.5)
+        r.italic = True
+
+
 def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
     if Document is None:
         sys.exit("python-docx is not installed: pip install python-docx")
@@ -95,6 +111,7 @@ def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
     sec = doc.sections[0]
     sec.left_margin = sec.right_margin = Inches(0.75)
     sec.top_margin = sec.bottom_margin = Inches(0.6)
+    _paper(sec, tpl)
     st = doc.styles["Normal"]
     st.font.name = tpl["font"]
     st.font.size = Pt(tpl["size"])
@@ -174,6 +191,7 @@ def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
     if cv.get("languages"):
         heading("Languages")
         doc.add_paragraph(", ".join(f"{l.get('language')} ({l.get('level')})" for l in cv["languages"]))
+    _footer_docx(doc, tpl)
     path = out.with_suffix(".docx")
     doc.save(path)
     return path
@@ -204,7 +222,7 @@ def esc(s) -> str:
 def to_tex(cv: dict, out: Path, tpl: dict) -> Path:
     b = cv["basics"]
     L: list[str] = [
-        r"\documentclass[11pt,letterpaper]{article}",
+        rf"\documentclass[11pt,{tpl.get('paper', 'letter')}paper]{{article}}",
         r"\usepackage[margin=0.7in]{geometry}",
         r"\usepackage[T1]{fontenc}",
         r"\usepackage{lmodern}" if tpl["tex_font"] == "lmodern" else r"\usepackage{mathptmx}",
@@ -261,6 +279,8 @@ def to_tex(cv: dict, out: Path, tpl: dict) -> Path:
             L += [rf"\section*{{{title}}}", items([c if isinstance(c, str) else c.get("name", "") for c in cv[key]])]
     if cv.get("languages"):
         L += [r"\section*{Languages}", esc(", ".join(f"{l.get('language')} ({l.get('level')})" for l in cv["languages"]))]
+    if tpl.get("footer"):
+        L += [r"\vfill", rf"{{\footnotesize\itshape {esc(tpl['footer'])}}}"]
     L.append(r"\end{document}")
     path = out.with_suffix(".tex")
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -271,6 +291,7 @@ def to_tex(cv: dict, out: Path, tpl: dict) -> Path:
 
 def letter_docx(letter: dict, out: Path, tpl: dict) -> Path:
     doc = Document()
+    _paper(doc.sections[0], tpl)
     st = doc.styles["Normal"]
     st.font.name = tpl["font"]
     st.font.size = Pt(11)
@@ -297,7 +318,7 @@ def letter_docx(letter: dict, out: Path, tpl: dict) -> Path:
 
 def letter_tex(letter: dict, out: Path, tpl: dict) -> Path:
     s = letter.get("sender", {})
-    L = [r"\documentclass[11pt,letterpaper]{article}", r"\usepackage[margin=1in]{geometry}", r"\usepackage[T1]{fontenc}",
+    L = [rf"\documentclass[11pt,{tpl.get('paper', 'letter')}paper]{{article}}", r"\usepackage[margin=1in]{geometry}", r"\usepackage[T1]{fontenc}",
          r"\usepackage{lmodern}" if tpl["tex_font"] == "lmodern" else r"\usepackage{mathptmx}",
          r"\usepackage{xcolor}", rf"\definecolor{{accent}}{{HTML}}{{{tpl['accent']}}}", r"\pagestyle{empty}",
          r"\setlength{\parindent}{0pt}", r"\setlength{\parskip}{8pt}", r"\begin{document}",
@@ -360,8 +381,23 @@ def main() -> int:
     ap.add_argument("--template", default="modern", choices=sorted(TEMPLATES))
     ap.add_argument("--pdf-from", choices=["tex", "docx"], help="force the PDF route")
     ap.add_argument("--page-limit", type=int, default=0, help="warn when the PDF is longer")
+    ap.add_argument("--country", help="country pack (data/countries/XX.yaml): sets paper size; --footer from the pack with --country-footer")
+    ap.add_argument("--country-footer", action="store_true", help="add the country pack's CV footer (e.g. Italy's GDPR consent line)")
+    ap.add_argument("--paper", choices=["letter", "a4"], help="override the paper size")
+    ap.add_argument("--footer", help="small italic line at the end of the CV")
     a = ap.parse_args()
-    tpl = TEMPLATES[a.template]
+    tpl = dict(TEMPLATES[a.template])
+    if a.country:
+        pack = Path(__file__).resolve().parents[2] / "data" / "countries" / f"{a.country.upper().replace('UK', 'GB')}.yaml"
+        if pack.exists():
+            cp = yaml.safe_load(pack.read_text(encoding="utf-8")) or {}
+            tpl["paper"] = cp.get("paper", "letter")
+            if a.country_footer and (cp.get("cv") or {}).get("footer"):
+                tpl["footer"] = cp["cv"]["footer"]
+    if a.paper:
+        tpl["paper"] = a.paper
+    if a.footer:
+        tpl["footer"] = a.footer
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     formats = {f.strip() for f in a.formats.split(",") if f.strip()}

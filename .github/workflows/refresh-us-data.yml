@@ -1,0 +1,60 @@
+name: refresh US sponsor data
+# Rebuilds data/sponsors/{sponsors,us_lca,us_perm,us_wages}.csv from the Department of Labor's
+# public LCA and PERM disclosure files and commits the result. Runs quarterly after OFLC's
+# releases; run it by hand from the Actions tab, optionally with explicit file URLs.
+on:
+  workflow_dispatch:
+    inputs:
+      lca_url: { description: "LCA .xlsx URL (blank = newest on the DOL page)", required: false }
+      perm_urls: { description: "PERM .xlsx URLs, space-separated (blank = newest)", required: false }
+  schedule:
+    - cron: "17 7 1 1,3,6,9 *"
+permissions:
+  contents: write
+concurrency: { group: refresh-us-data, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pandas openpyxl pyyaml
+      - name: Find the newest files
+        env:
+          LCA_IN: ${{ inputs.lca_url }}
+          PERM_IN: ${{ inputs.perm_urls }}
+        run: |
+          set -euo pipefail
+          UA="CareerAgentBot/0.1 (+https://github.com/${GITHUB_REPOSITORY})"
+          if [ -z "${LCA_IN}${PERM_IN}" ]; then
+            curl -fsSL -A "$UA" https://www.dol.gov/agencies/eta/foreign-labor/performance -o page.html
+            python tools/sponsors/latest_dol_urls.py page.html | tee urls.env
+          else
+            : > urls.env
+            [ -n "$LCA_IN" ] && echo "LCA_URL=$LCA_IN" >> urls.env
+            for u in $PERM_IN; do echo "PERM_URL=$u" >> urls.env; done
+          fi
+      - name: Download and build
+        run: |
+          set -euo pipefail
+          UA="CareerAgentBot/0.1 (+https://github.com/${GITHUB_REPOSITORY})"
+          mkdir -p dl; args=(); i=0
+          while IFS='=' read -r k v; do
+            [ -z "$v" ] && continue
+            i=$((i+1)); f="dl/$(basename "$v")"
+            curl -fL --retry 3 -A "$UA" -o "$f" "$v"
+            if [ "$k" = LCA_URL ]; then args+=(--lca "$f"); else args+=(--perm "$f"); fi
+          done < urls.env
+          [ ${#args[@]} -gt 0 ] || { echo "nothing to build"; exit 0; }
+          python tools/sponsors/build_us.py "${args[@]}"
+          { echo "Source files:"; cut -d= -f2- urls.env | sed 's#.*/#- #'; } > data/sponsors/US_SOURCE.md
+      - name: Commit if changed
+        run: |
+          git config user.name "career-agent-data[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sponsors
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Refresh US sponsor, PERM and wage data from DOL disclosure files"
+          git push

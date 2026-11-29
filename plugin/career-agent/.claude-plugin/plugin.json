@@ -1,0 +1,22 @@
+{
+  "name": "career-agent",
+  "displayName": "My Career Agent",
+  "version": "0.2.0",
+  "description": "A job-search agent: finds and ranks roles, tailors CVs (Word, PDF, LaTeX) and cover letters, fills forms for you to submit, keeps a Google Sheets tracker, reads replies in Gmail, and preps interviews, visas and offers.",
+  "author": {
+    "name": "My Career Agent contributors",
+    "url": "https://github.com/ayushjainid/mycareeragent"
+  },
+  "homepage": "https://github.com/ayushjainid/mycareeragent",
+  "repository": "https://github.com/ayushjainid/mycareeragent",
+  "license": "MIT",
+  "keywords": [
+    "jobs",
+    "job-search",
+    "resume",
+    "cv",
+    "career",
+    "interview",
+    "h1b"
+  ]
+}

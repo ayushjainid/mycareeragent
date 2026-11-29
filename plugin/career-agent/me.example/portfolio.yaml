@@ -1,0 +1,22 @@
+# Your portfolio: case studies for the site (tools/portfolio/build_site.py) and the one-paragraph
+# proof /apply can add to an application. Facts only: every number must also be in me/profile.md.
+tagline: Senior engineer who ships AI tools people actually adopt
+about: ""                    # blank = use the summary from me/cv.yaml
+show_email: true
+show_experience: true
+
+case_studies:
+  - slug: deck-generator
+    title: An LLM deck generator merchants use every week
+    role: Tech lead
+    org: Example Retail Corp
+    when: 2025
+    result: Went from prototype to 500 weekly users in 8 weeks; prep time from two days to twenty minutes.
+    problem: Merchants rebuilt the same performance decks by hand every week.
+    approach: Interviewed eight merchants, prototyped in three days, shipped behind a feature flag, measured adoption weekly.
+    my_part: Designed the pipeline and evaluation set; led two engineers.
+    stack: [Python, LLM APIs, BigQuery, React]
+    links: [{ label: Demo video, url: "https://example.com/demo" }]
+    use_for: [forward deployed engineer, applied ai engineer]   # /apply picks the case study by role
+
+writing: []                  # [{ title, url, where }]

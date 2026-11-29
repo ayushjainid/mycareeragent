@@ -382,12 +382,12 @@ var require_directives = __commonJS({
        * Given a fully resolved tag, returns its printable string form,
        * taking into account current tag prefixes and defaults.
        */
-      tagString(tag) {
+      tagString(tag2) {
         for (const [handle, prefix] of Object.entries(this.tags)) {
-          if (tag.startsWith(prefix))
-            return handle + escapeTagName(tag.substring(prefix.length));
+          if (tag2.startsWith(prefix))
+            return handle + escapeTagName(tag2.substring(prefix.length));
         }
-        return tag[0] === "!" ? tag : `!<${tag}>`;
+        return tag2[0] === "!" ? tag2 : `!<${tag2}>`;
       }
       toString(doc) {
         const lines = this.yaml.explicit ? [`%YAML ${this.yaml.version || "1.2"}`] : [];
@@ -1366,7 +1366,7 @@ ${indent}${start}${value}${end}`;
       const str6 = value.replace(/\n+/g, `$&
 ${indent}`);
       if (actualString) {
-        const test = (tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str6);
+        const test = (tag2) => tag2.default && tag2.tag !== "tag:yaml.org,2002:str" && tag2.test?.test(str6);
         const { compat, tags } = ctx.doc.schema;
         if (tags.some(test) || compat?.some(test))
           return quotedString(value, ctx);
@@ -1496,9 +1496,9 @@ var require_stringify = __commonJS({
         anchors$1.add(anchor);
         props.push(`&${anchor}`);
       }
-      const tag = node.tag ?? (tagObj.default ? null : tagObj.tag);
-      if (tag)
-        props.push(doc.directives.tagString(tag));
+      const tag2 = node.tag ?? (tagObj.default ? null : tagObj.tag);
+      if (tag2)
+        props.push(doc.directives.tagString(tag2));
       return props.join(" ");
     }
     function stringify(item, ctx, onComment, onChompKeep) {
@@ -1706,7 +1706,7 @@ var require_merge = __commonJS({
       }),
       stringify: () => MERGE_KEY
     };
-    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag) => tag.tag === merge.tag && tag.default);
+    var isMergeKey = (ctx, key) => (merge.identify(key) || identity.isScalar(key) && (!key.type || key.type === Scalar.Scalar.PLAIN) && merge.identify(key.value)) && ctx?.doc.schema.tags.some((tag2) => tag2.tag === merge.tag && tag2.default);
     function addMergeToJSMap(ctx, map, value) {
       const source = resolveAliasValue(ctx, value);
       if (identity.isSeq(source))
@@ -2373,14 +2373,14 @@ var require_bool = __commonJS({
 var require_stringifyNumber = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyNumber.js"(exports) {
     "use strict";
-    function stringifyNumber({ format, minFractionDigits, tag, value }) {
+    function stringifyNumber({ format, minFractionDigits, tag: tag2, value }) {
       if (typeof value === "bigint")
         return String(value);
       const num5 = typeof value === "number" ? value : Number(value);
       if (!isFinite(num5))
         return isNaN(num5) ? ".nan" : num5 < 0 ? "-.inf" : ".inf";
       let n = Object.is(value, -0) ? "-0" : JSON.stringify(value);
-      if (!format && minFractionDigits && (!tag || tag === "tag:yaml.org,2002:float") && /^-?\d/.test(n) && !n.includes("e")) {
+      if (!format && minFractionDigits && (!tag2 || tag2 === "tag:yaml.org,2002:float") && /^-?\d/.test(n) && !n.includes("e")) {
         let i = n.indexOf(".");
         if (i < 0) {
           i = n.length;
@@ -3255,17 +3255,17 @@ var require_tags = __commonJS({
         }
       }
       if (Array.isArray(customTags)) {
-        for (const tag of customTags)
-          tags = tags.concat(tag);
+        for (const tag2 of customTags)
+          tags = tags.concat(tag2);
       } else if (typeof customTags === "function") {
         tags = customTags(tags.slice());
       }
       if (addMergeTag)
         tags = tags.concat(merge.merge);
-      return tags.reduce((tags2, tag) => {
-        const tagObj = typeof tag === "string" ? tagsByName[tag] : tag;
+      return tags.reduce((tags2, tag2) => {
+        const tagObj = typeof tag2 === "string" ? tagsByName[tag2] : tag2;
         if (!tagObj) {
-          const tagName = JSON.stringify(tag);
+          const tagName = JSON.stringify(tag2);
           const keys = Object.keys(tagsByName).map((key) => JSON.stringify(key)).join(", ");
           throw new Error(`Unknown custom tag ${tagName}; use one of ${keys}`);
         }
@@ -3505,7 +3505,7 @@ var require_Document = __commonJS({
           options = replacer;
           replacer = void 0;
         }
-        const { aliasDuplicateObjects, anchorPrefix, flow, keepUndefined, onTagObj, tag } = options ?? {};
+        const { aliasDuplicateObjects, anchorPrefix, flow, keepUndefined, onTagObj, tag: tag2 } = options ?? {};
         const { onAnchor, setAnchors, sourceObjects } = anchors.createNodeAnchors(
           this,
           // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -3520,7 +3520,7 @@ var require_Document = __commonJS({
           schema: this.schema,
           sourceObjects
         };
-        const node = createNode.createNode(value, tag, ctx);
+        const node = createNode.createNode(value, tag2, ctx);
         if (flow && identity.isCollection(node))
           node.flow = true;
         setAnchors();
@@ -3779,7 +3779,7 @@ var require_resolve_props = __commonJS({
       let reqSpace = false;
       let tab = null;
       let anchor = null;
-      let tag = null;
+      let tag2 = null;
       let newlineAfterProp = null;
       let comma = null;
       let found = null;
@@ -3825,7 +3825,7 @@ var require_resolve_props = __commonJS({
               commentSep += token.source;
             atNewline = true;
             hasNewline = true;
-            if (anchor || tag)
+            if (anchor || tag2)
               newlineAfterProp = token;
             hasSpace = true;
             break;
@@ -3841,9 +3841,9 @@ var require_resolve_props = __commonJS({
             reqSpace = true;
             break;
           case "tag": {
-            if (tag)
+            if (tag2)
               onError(token, "MULTIPLE_TAGS", "A node can have at most one tag");
-            tag = token;
+            tag2 = token;
             start ?? (start = token.offset);
             atNewline = false;
             hasSpace = false;
@@ -3851,7 +3851,7 @@ var require_resolve_props = __commonJS({
             break;
           }
           case indicator:
-            if (anchor || tag)
+            if (anchor || tag2)
               onError(token, "BAD_PROP_ORDER", `Anchors and tags must be after the ${token.source} indicator`);
             if (found)
               onError(token, "UNEXPECTED_TOKEN", `Unexpected ${token.source} in ${flow ?? "collection"}`);
@@ -3889,7 +3889,7 @@ var require_resolve_props = __commonJS({
         comment,
         hasNewline,
         anchor,
-        tag,
+        tag: tag2,
         newlineAfterProp,
         end,
         start: start ?? end
@@ -3986,8 +3986,8 @@ var require_resolve_block_map = __commonJS({
     var utilFlowIndentCheck = require_util_flow_indent_check();
     var utilMapIncludes = require_util_map_includes();
     var startColMsg = "All mapping items must start at the same column";
-    function resolveBlockMap({ composeNode, composeEmptyNode }, ctx, bm, onError, tag) {
-      const NodeClass = tag?.nodeClass ?? YAMLMap.YAMLMap;
+    function resolveBlockMap({ composeNode, composeEmptyNode }, ctx, bm, onError, tag2) {
+      const NodeClass = tag2?.nodeClass ?? YAMLMap.YAMLMap;
       const map = new NodeClass(ctx.schema);
       if (ctx.atRoot)
         ctx.atRoot = false;
@@ -4090,8 +4090,8 @@ var require_resolve_block_seq = __commonJS({
     var YAMLSeq = require_YAMLSeq();
     var resolveProps = require_resolve_props();
     var utilFlowIndentCheck = require_util_flow_indent_check();
-    function resolveBlockSeq({ composeNode, composeEmptyNode }, ctx, bs, onError, tag) {
-      const NodeClass = tag?.nodeClass ?? YAMLSeq.YAMLSeq;
+    function resolveBlockSeq({ composeNode, composeEmptyNode }, ctx, bs, onError, tag2) {
+      const NodeClass = tag2?.nodeClass ?? YAMLSeq.YAMLSeq;
       const seq = new NodeClass(ctx.schema);
       if (ctx.atRoot)
         ctx.atRoot = false;
@@ -4191,10 +4191,10 @@ var require_resolve_flow_collection = __commonJS({
     var utilMapIncludes = require_util_map_includes();
     var blockMsg = "Block collections are not allowed within flow collections";
     var isBlock = (token) => token && (token.type === "block-map" || token.type === "block-seq");
-    function resolveFlowCollection({ composeNode, composeEmptyNode }, ctx, fc, onError, tag) {
+    function resolveFlowCollection({ composeNode, composeEmptyNode }, ctx, fc, onError, tag2) {
       const isMap = fc.start.source === "{";
       const fcName = isMap ? "flow map" : "flow sequence";
-      const NodeClass = tag?.nodeClass ?? (isMap ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
+      const NodeClass = tag2?.nodeClass ?? (isMap ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
       const coll = new NodeClass(ctx.schema);
       coll.flow = true;
       const atRoot = ctx.atRoot;
@@ -4382,8 +4382,8 @@ var require_compose_collection = __commonJS({
     var resolveBlockMap = require_resolve_block_map();
     var resolveBlockSeq = require_resolve_block_seq();
     var resolveFlowCollection = require_resolve_flow_collection();
-    function resolveCollection(CN, ctx, token, onError, tagName, tag) {
-      const coll = token.type === "block-map" ? resolveBlockMap.resolveBlockMap(CN, ctx, token, onError, tag) : token.type === "block-seq" ? resolveBlockSeq.resolveBlockSeq(CN, ctx, token, onError, tag) : resolveFlowCollection.resolveFlowCollection(CN, ctx, token, onError, tag);
+    function resolveCollection(CN, ctx, token, onError, tagName, tag2) {
+      const coll = token.type === "block-map" ? resolveBlockMap.resolveBlockMap(CN, ctx, token, onError, tag2) : token.type === "block-seq" ? resolveBlockSeq.resolveBlockSeq(CN, ctx, token, onError, tag2) : resolveFlowCollection.resolveFlowCollection(CN, ctx, token, onError, tag2);
       const Coll = coll.constructor;
       if (tagName === "!" || tagName === Coll.tagName) {
         coll.tag = Coll.tagName;
@@ -4408,12 +4408,12 @@ var require_compose_collection = __commonJS({
       if (!tagToken || !tagName || tagName === "!" || tagName === YAMLMap.YAMLMap.tagName && expType === "map" || tagName === YAMLSeq.YAMLSeq.tagName && expType === "seq") {
         return resolveCollection(CN, ctx, token, onError, tagName);
       }
-      let tag = ctx.schema.tags.find((t) => t.tag === tagName && t.collection === expType);
-      if (!tag) {
+      let tag2 = ctx.schema.tags.find((t) => t.tag === tagName && t.collection === expType);
+      if (!tag2) {
         const kt = ctx.schema.knownTags[tagName];
         if (kt?.collection === expType) {
           ctx.schema.tags.push(Object.assign({}, kt, { default: false }));
-          tag = kt;
+          tag2 = kt;
         } else {
           if (kt) {
             onError(tagToken, "BAD_COLLECTION_TYPE", `${kt.tag} used for ${expType} collection, but expects ${kt.collection ?? "scalar"}`, true);
@@ -4423,13 +4423,13 @@ var require_compose_collection = __commonJS({
           return resolveCollection(CN, ctx, token, onError, tagName);
         }
       }
-      const coll = resolveCollection(CN, ctx, token, onError, tagName, tag);
-      const res = tag.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
+      const coll = resolveCollection(CN, ctx, token, onError, tagName, tag2);
+      const res = tag2.resolve?.(coll, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg), ctx.options) ?? coll;
       const node = identity.isNode(res) ? res : new Scalar.Scalar(res);
       node.range = coll.range;
       node.tag = tagName;
-      if (tag?.format)
-        node.format = tag.format;
+      if (tag2?.format)
+        node.format = tag2.format;
       return node;
     }
     exports.composeCollection = composeCollection;
@@ -4851,18 +4851,18 @@ var require_compose_scalar = __commonJS({
     function composeScalar(ctx, token, tagToken, onError) {
       const { value, type, comment, range } = token.type === "block-scalar" ? resolveBlockScalar.resolveBlockScalar(ctx, token, onError) : resolveFlowScalar.resolveFlowScalar(token, ctx.options.strict, onError);
       const tagName = tagToken ? ctx.directives.tagName(tagToken.source, (msg) => onError(tagToken, "TAG_RESOLVE_FAILED", msg)) : null;
-      let tag;
+      let tag2;
       if (ctx.options.stringKeys && ctx.atKey) {
-        tag = ctx.schema[identity.SCALAR];
+        tag2 = ctx.schema[identity.SCALAR];
       } else if (tagName)
-        tag = findScalarTagByName(ctx.schema, value, tagName, tagToken, onError);
+        tag2 = findScalarTagByName(ctx.schema, value, tagName, tagToken, onError);
       else if (token.type === "scalar")
-        tag = findScalarTagByTest(ctx, value, token, onError);
+        tag2 = findScalarTagByTest(ctx, value, token, onError);
       else
-        tag = ctx.schema[identity.SCALAR];
+        tag2 = ctx.schema[identity.SCALAR];
       let scalar;
       try {
-        const res = tag.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
+        const res = tag2.resolve(value, (msg) => onError(tagToken ?? token, "TAG_RESOLVE_FAILED", msg), ctx.options);
         scalar = identity.isScalar(res) ? res : new Scalar.Scalar(res);
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
@@ -4875,8 +4875,8 @@ var require_compose_scalar = __commonJS({
         scalar.type = type;
       if (tagName)
         scalar.tag = tagName;
-      if (tag.format)
-        scalar.format = tag.format;
+      if (tag2.format)
+        scalar.format = tag2.format;
       if (comment)
         scalar.comment = comment;
       return scalar;
@@ -4885,17 +4885,17 @@ var require_compose_scalar = __commonJS({
       if (tagName === "!")
         return schema[identity.SCALAR];
       const matchWithTest = [];
-      for (const tag of schema.tags) {
-        if (!tag.collection && tag.tag === tagName) {
-          if (tag.default && tag.test)
-            matchWithTest.push(tag);
+      for (const tag2 of schema.tags) {
+        if (!tag2.collection && tag2.tag === tagName) {
+          if (tag2.default && tag2.test)
+            matchWithTest.push(tag2);
           else
-            return tag;
+            return tag2;
         }
       }
-      for (const tag of matchWithTest)
-        if (tag.test?.test(value))
-          return tag;
+      for (const tag2 of matchWithTest)
+        if (tag2.test?.test(value))
+          return tag2;
       const kt = schema.knownTags[tagName];
       if (kt && !kt.collection) {
         schema.tags.push(Object.assign({}, kt, { default: false, test: void 0 }));
@@ -4905,17 +4905,17 @@ var require_compose_scalar = __commonJS({
       return schema[identity.SCALAR];
     }
     function findScalarTagByTest({ atKey, directives, schema }, value, token, onError) {
-      const tag = schema.tags.find((tag2) => (tag2.default === true || atKey && tag2.default === "key") && tag2.test?.test(value)) || schema[identity.SCALAR];
+      const tag2 = schema.tags.find((tag3) => (tag3.default === true || atKey && tag3.default === "key") && tag3.test?.test(value)) || schema[identity.SCALAR];
       if (schema.compat) {
-        const compat = schema.compat.find((tag2) => tag2.default && tag2.test?.test(value)) ?? schema[identity.SCALAR];
-        if (tag.tag !== compat.tag) {
-          const ts = directives.tagString(tag.tag);
+        const compat = schema.compat.find((tag3) => tag3.default && tag3.test?.test(value)) ?? schema[identity.SCALAR];
+        if (tag2.tag !== compat.tag) {
+          const ts = directives.tagString(tag2.tag);
           const cs = directives.tagString(compat.tag);
           const msg = `Value may be parsed as either ${ts} or ${cs}`;
           onError(token, "TAG_RESOLVE_FAILED", msg, true);
         }
       }
-      return tag;
+      return tag2;
     }
     exports.composeScalar = composeScalar;
   }
@@ -4964,20 +4964,20 @@ var require_compose_node = __commonJS({
     var CN = { composeNode, composeEmptyNode };
     function composeNode(ctx, token, props, onError) {
       const atKey = ctx.atKey;
-      const { spaceBefore, comment, anchor, tag } = props;
+      const { spaceBefore, comment, anchor, tag: tag2 } = props;
       let node;
       let isSrcToken = true;
       switch (token.type) {
         case "alias":
           node = composeAlias(ctx, token, onError);
-          if (anchor || tag)
+          if (anchor || tag2)
             onError(token, "ALIAS_PROPS", "An alias node must not specify any properties");
           break;
         case "scalar":
         case "single-quoted-scalar":
         case "double-quoted-scalar":
         case "block-scalar":
-          node = composeScalar.composeScalar(ctx, token, tag, onError);
+          node = composeScalar.composeScalar(ctx, token, tag2, onError);
           if (anchor)
             node.anchor = anchor.source.substring(1);
           break;
@@ -5004,7 +5004,7 @@ var require_compose_node = __commonJS({
         onError(anchor, "BAD_ALIAS", "Anchor cannot be an empty string");
       if (atKey && ctx.options.stringKeys && (!identity.isScalar(node) || typeof node.value !== "string" || node.tag && node.tag !== "tag:yaml.org,2002:str")) {
         const msg = "With stringKeys, all keys must be strings";
-        onError(tag ?? token, "NON_STRING_KEY", msg);
+        onError(tag2 ?? token, "NON_STRING_KEY", msg);
       }
       if (spaceBefore)
         node.spaceBefore = true;
@@ -5018,14 +5018,14 @@ var require_compose_node = __commonJS({
         node.srcToken = token;
       return node;
     }
-    function composeEmptyNode(ctx, offset, before, pos, { spaceBefore, comment, anchor, tag, end }, onError) {
+    function composeEmptyNode(ctx, offset, before, pos, { spaceBefore, comment, anchor, tag: tag2, end }, onError) {
       const token = {
         type: "scalar",
         offset: utilEmptyScalarPosition.emptyScalarPosition(offset, before, pos),
         indent: -1,
         source: ""
       };
-      const node = composeScalar.composeScalar(ctx, token, tag, onError);
+      const node = composeScalar.composeScalar(ctx, token, tag2, onError);
       if (anchor) {
         node.anchor = anchor.source.substring(1);
         if (node.anchor === "")
@@ -7362,9 +7362,8 @@ var require_dist = __commonJS({
 });
 
 // src/cli.ts
-var import_yaml = __toESM(require_dist(), 1);
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync as existsSync2, readdirSync, readFileSync as readFileSync2 } from "node:fs";
+import { join as join2 } from "node:path";
 
 // src/core/postingLanguage.ts
 var STOPWORDS = {
@@ -7481,6 +7480,11 @@ function compileSkills(entries = STARTER_SKILLS) {
   });
 }
 var DEFAULT_COMPILED = compileSkills();
+function findSkills(text, compiled = DEFAULT_COMPILED) {
+  const found = /* @__PURE__ */ new Set();
+  for (const s of compiled) if (s.patterns.some((p) => p.test(text))) found.add(s.canonical);
+  return [...found];
+}
 var END = String.raw`(?=[\s:.,!?()–—-]|$)`;
 var MUST_HEADING = new RegExp(
   String.raw`^(?:#+\s*)?(requirements|qualifications|minimum qualifications|basic qualifications|what you(?:'|’)ll need|what we(?:'|’)re looking for|you have|must[- ]haves?|required skills|about you` + // Italian
@@ -7495,6 +7499,86 @@ var OTHER_HEADING = new RegExp(
   String.raw`^(?:#+\s*)?(responsibilities|what you(?:'|’)ll do|about (?:the )?(?:role|team|us|company)|benefits|perks|compensation|our values|why join` + String.raw`|responsabilit[aà]|mansioni|attivit[aà]|principali attivit[aà]|cosa farai|di cosa ti occuperai|il ruolo|chi siamo|l'azienda|la nostra azienda|offriamo|cosa offriamo|perch[eé] unirti|benefit)` + END,
   "i"
 );
+function sectionise(text) {
+  let current = "none";
+  const out2 = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const short = line.length <= 60;
+    if (short && MUST_HEADING.test(line)) current = "must";
+    else if (short && NICE_HEADING.test(line)) current = "nice";
+    else if (short && OTHER_HEADING.test(line)) current = "other";
+    out2.push({ section: current, line });
+  }
+  return out2;
+}
+var YEARS = /(\d{1,2})\s*\+?\s*(?:(?:-|–|to|a)\s*\d{1,2}\s*)?(?:\+\s*)?(?:years?|anni|anno)\b/i;
+function inferSeniorityFromTitle(title) {
+  const t = title.toLowerCase();
+  if (/\b(chief|vp|vice president|director|head of|direttore|direttrice)\b/.test(t)) return "executive";
+  if (/\b(staff|principal|lead|manager|responsabile|team leader)\b/.test(t)) return "lead";
+  if (/\b(senior|sr\.?|esperto|esperta)\b/.test(t)) return "senior";
+  if (/\b(intern|internship|graduate|new grad|junior|jr\.?|entry|associate|apprentice|stage|stagista|tirocinio|tirocinante|neolaureat[oa])\b/.test(t))
+    return "entry";
+  return "mid";
+}
+var NEGATIVE_SPONSORSHIP = [
+  /\b(?:unable|not able|cannot|can(?:'|’)t|won(?:'|’)t|will not|do not|does not|don(?:'|’)t|are not able to|is not able to)\s+(?:to\s+)?(?:provide|offer|support)?\s*(?:visa\s+|immigration\s+|work\s+)?sponsor(?:ship)?/i,
+  /\bwithout (?:the need for |requiring )?(?:current or future )?(?:visa |employer |immigration )?sponsorship\b/i,
+  /\bno (?:visa |immigration )?sponsorship\b/i,
+  /\bsponsorship (?:is )?not (?:available|offered|provided)\b/i,
+  // Europe: the right to work is required up front.
+  /\bmust (?:already )?(?:have|hold) (?:the |a )?(?:full |valid )?(?:right to work|work(?:ing)? permit|stamp 4)(?: in| for)? (?:ireland|italy|the eu|the eea|europe|the uk)\b/i,
+  /\b(?:eu|eea) (?:citizenship|work permit|right to work) (?:is )?(?:required|mandatory)\b/i,
+  /\bnon (?:offriamo|forniamo|prevediamo|è prevista|e prevista) (?:la )?(?:sponsorizzazione|sponsorship|supporto per il visto)\b/i,
+  /(?:^|[\s(])(?:è|e) richiest[oa] (?:il |un |la )?(?:regolare )?(?:permesso di (?:lavoro|soggiorno)|cittadinanza (?:italiana|europea|ue))\b/i
+];
+var POSITIVE_SPONSORSHIP = [
+  /\bvisa sponsorship (?:is )?(?:available|offered|provided)\b/i,
+  /\bwe (?:will|can|do) sponsor\b/i,
+  /\bsponsorship (?:is )?(?:available|offered|provided)\b/i,
+  /\bopen to sponsoring\b/i,
+  /\b(?:critical skills|general) employment permit\b/i,
+  /\b(?:we|can) (?:support|sponsor) (?:an? )?(?:employment|work) permits?\b/i,
+  /\b(?:eu )?blue card (?:support|sponsorship)\b/i,
+  /\b(?:sponsorizzazione|supporto) (?:per il |del )?visto\b/i,
+  /\bcarta blu\b/i
+];
+function sponsorshipSignal(text) {
+  if (NEGATIVE_SPONSORSHIP.some((r) => r.test(text))) return "negative";
+  if (POSITIVE_SPONSORSHIP.some((r) => r.test(text))) return "positive";
+  return "none";
+}
+function extractRequirements(title, description, compiled = DEFAULT_COMPILED) {
+  const lines = sectionise(description);
+  const hasSections = lines.some((l) => l.section === "must" || l.section === "nice");
+  const must = /* @__PURE__ */ new Set();
+  const nice = /* @__PURE__ */ new Set();
+  let minYears = null;
+  for (const { section, line } of lines) {
+    const skills = findSkills(line, compiled);
+    if (!hasSections || section === "must") skills.forEach((s) => must.add(s));
+    else if (section === "nice") skills.forEach((s) => nice.add(s));
+    if (!hasSections || section === "must") {
+      const y = YEARS.exec(line);
+      if (y?.[1]) {
+        const n = Number(y[1]);
+        if (n > 0 && n <= 30) minYears = minYears === null ? n : Math.min(minYears, n);
+      }
+    }
+  }
+  for (const s of must) nice.delete(s);
+  return {
+    mustHave: [...must].sort(),
+    niceToHave: [...nice].sort(),
+    minYears,
+    seniority: inferSeniorityFromTitle(title),
+    sponsorshipSignal: sponsorshipSignal(description),
+    postingLanguage: detectLanguage(`${title}
+${description}`)
+  };
+}
 
 // src/core/names.ts
 var SUFFIXES = /* @__PURE__ */ new Set([
@@ -7756,22 +7840,22 @@ function cleanText(input) {
   let text = input.replace(VARIATION, "");
   const strip = (s) => [...s].filter((c) => !INVISIBLE.has(c) && !TAG_CHAR.test(c)).join("");
   if (hasFlags) {
-    let out = "";
+    let out2 = "";
     let last = 0;
     for (const m of text.matchAll(RGI_TAG_FLAG)) {
-      out += strip(text.slice(last, m.index)) + m[0];
+      out2 += strip(text.slice(last, m.index)) + m[0];
       last = (m.index ?? 0) + m[0].length;
     }
-    text = out + strip(text.slice(last));
+    text = out2 + strip(text.slice(last));
   } else {
     text = strip(text);
   }
   return [fold(text), { invisibleChars: counts, invisibleFlagged: flagged, invisibleText }];
 }
 function parseAttrs(raw) {
-  const out = {};
-  for (const m of raw.matchAll(ATTR)) out[(m[1] ?? "").toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
-  return out;
+  const out2 = {};
+  for (const m of raw.matchAll(ATTR)) out2[(m[1] ?? "").toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+  return out2;
 }
 function styleOf(attrs) {
   return decodeEntities(attrs.style ?? "").replace(CSS_COMMENT, "");
@@ -7914,11 +7998,122 @@ function guardPosting(raw, mode = "auto") {
 }
 
 // src/core/atsText.ts
+var TYPOGRAPHIC_FOLDS = {
+  "\u2018": "'",
+  "\u2019": "'",
+  "\u201C": '"',
+  "\u201D": '"',
+  "\u2013": "-",
+  "\u2014": "-",
+  "\xA0": " "
+};
+function normalizeText(text) {
+  return text.normalize("NFC").replace(/[‘’“”–— ]/g, (c) => TYPOGRAPHIC_FOLDS[c] ?? c).split(/\s+/).filter(Boolean).join(" ");
+}
 var NON_ASCII_DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212";
 var YEAR = String.raw`(?<!\d)(?:19|20)\d{2}(?!\d)`;
 var H = String.raw`[^\S\n]*`;
 var NON_ASCII_DATE_RANGE = new RegExp(`${YEAR}${H}[${NON_ASCII_DASHES}]|[${NON_ASCII_DASHES}]${H}${YEAR}`, "g");
+var TOKEN_BEFORE = /(\S+)[^\S\n]*$/;
+var TOKEN_AFTER = /^[^\S\n]*(\S+)/;
+var BARE_NUMBER = /^\d+(?:[.,]\d+)*[kKmM%]?$/;
+var BARE_YEAR = /^(?:19|20)\d{2}$/;
+var TWO_DIGIT_YEAR = /^\d{2}$/;
+var OUTER_PUNCT = `.,;:!?()[]{}"'`;
 var CURRENCY = new RegExp("^\\p{Sc}$", "u");
+function stripOuter(token) {
+  let s = 0;
+  let e = token.length;
+  while (s < e && OUTER_PUNCT.includes(token[s])) s++;
+  while (e > s && OUTER_PUNCT.includes(token[e - 1])) e--;
+  return token.slice(s, e);
+}
+function bareNumber(token) {
+  const core = stripOuter(token);
+  if (!BARE_NUMBER.test(core)) return null;
+  const groups = core.replace(/[kKmM%]+$/, "").split(/[.,]/);
+  if (groups.length > 1 && groups.some((g) => BARE_YEAR.test(g))) return null;
+  return core;
+}
+function currencyAmount(token) {
+  let core = stripOuter(token);
+  const chars = [...core];
+  if (chars.length && CURRENCY.test(chars[0])) core = chars.slice(1).join("");
+  else if (chars.length && CURRENCY.test(chars[chars.length - 1])) core = chars.slice(0, -1).join("");
+  else return null;
+  return BARE_NUMBER.test(core) ? core : null;
+}
+function quantityRange(line, dashIndex) {
+  const before = TOKEN_BEFORE.exec(line.slice(0, dashIndex));
+  const after = TOKEN_AFTER.exec(line.slice(dashIndex + 1));
+  if (!before?.[1] || !after?.[1]) return false;
+  const lm = currencyAmount(before[1]);
+  const rm = currencyAmount(after[1]);
+  const left = lm ?? bareNumber(before[1]);
+  const right = rm ?? bareNumber(after[1]);
+  if (lm !== null || rm !== null) return left !== null && right !== null;
+  if (left === null || right === null) return false;
+  if (BARE_YEAR.test(left) && (BARE_YEAR.test(right) || TWO_DIGIT_YEAR.test(right))) return false;
+  return true;
+}
+function findNonAsciiDateRanges(text) {
+  const hits = [];
+  for (const m of text.matchAll(NON_ASCII_DATE_RANGE)) {
+    const start = m.index ?? 0;
+    const dash = [...m[0]].find((c) => NON_ASCII_DASHES.includes(c));
+    const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+    const endNl = text.indexOf("\n", start + m[0].length);
+    const line = text.slice(lineStart, endNl === -1 ? text.length : endNl);
+    if (quantityRange(line, start + m[0].indexOf(dash) - lineStart)) continue;
+    hits.push({ line: line.split(/\s+/).filter(Boolean).join(" "), dash });
+  }
+  return hits;
+}
+var EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+var PHONE_CANDIDATE = /\+?\(?\d[\d ().-]{7,}\d/g;
+var hasPhone = (s) => [...s.matchAll(PHONE_CANDIDATE)].some((m) => {
+  const digits = m[0].replace(/\D/g, "").length;
+  return digits >= 9 && digits <= 15 && !/^(?:19|20)\d{2}\s*-\s*(?:19|20)\d{2}$/.test(m[0].trim());
+});
+function checkTextLayer(input) {
+  const issues = [];
+  const norm = normalizeText(input.text);
+  const lower = norm.toLowerCase();
+  const minChars = input.minChars ?? 400;
+  if (norm.length === 0) {
+    issues.push({ code: "no_text", severity: "error", detail: "No selectable text. The ATS will see a blank page (is it a scanned image?)." });
+    return { ok: false, chars: 0, issues, keywordCoverage: null, checker: "atx-1" };
+  }
+  if (norm.length < minChars)
+    issues.push({ code: "too_short", severity: "error", detail: `Only ${norm.length} characters extracted (expected at least ${minChars}).` });
+  const { min, max } = input.expectedPages ?? {};
+  if (input.pages !== null && (min !== void 0 && input.pages < min || max !== void 0 && input.pages > max))
+    issues.push({ code: "page_count", severity: "warning", detail: `${input.pages} pages; expected ${min ?? 1}-${max ?? "any"}.` });
+  for (const req of input.required ?? []) {
+    const r = normalizeText(req).toLowerCase();
+    if (r && !lower.includes(r)) issues.push({ code: "missing_required", severity: "error", detail: `"${req}" is not in the text layer.` });
+  }
+  if (!EMAIL.test(norm)) issues.push({ code: "no_email", severity: "error", detail: "No email address found in the text layer." });
+  if (!hasPhone(norm)) issues.push({ code: "no_phone", severity: "warning", detail: "No phone number found in the text layer." });
+  for (const hit of findNonAsciiDateRanges(input.text))
+    issues.push({
+      code: "non_ascii_date",
+      severity: "warning",
+      detail: `Date range uses U+${(hit.dash.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")} instead of "-": ${hit.line}`
+    });
+  let keywordCoverage = null;
+  const kws = [...new Set((input.keywords ?? []).map((k) => k.toLowerCase()).filter(Boolean))];
+  if (kws.length) {
+    const found = new Set(findSkills(norm).map((k) => k.toLowerCase()));
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const literal = (k) => new RegExp(`(?<![\\p{L}\\p{N}])${esc(k)}(?![\\p{L}\\p{N}])`, "u").test(lower);
+    const missing = kws.filter((k) => !found.has(k) && !literal(k));
+    keywordCoverage = (kws.length - missing.length) / kws.length;
+    if (missing.length)
+      issues.push({ code: "keyword_gap", severity: "warning", detail: `Not in the text layer: ${missing.slice(0, 10).join(", ")}` });
+  }
+  return { ok: !issues.some((i) => i.severity === "error"), chars: norm.length, issues, keywordCoverage, checker: "atx-1" };
+}
 
 // src/core/gates.ts
 var LANGUAGE_LEVELS = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6, native: 7 };
@@ -8041,11 +8236,11 @@ var REQUIREMENT = new RegExp(
 );
 var OPTIONAL = /\b(plus|bonus|nice to have|a plus|advantage|advantageous|preferred|desirable|helpful|beneficial)\b/i;
 function extractLanguageRequirements(text) {
-  const out = /* @__PURE__ */ new Map();
+  const out2 = /* @__PURE__ */ new Map();
   const keep = (name, level, optional, line) => {
-    const prev = out.get(name);
+    const prev = out2.get(name);
     if (!prev || prev.optional && !optional || prev.optional === optional && (level ?? 0) > (prev.level ?? 0))
-      out.set(name, { language: name, level, optional, line: line.slice(0, 200) });
+      out2.set(name, { language: name, level, optional, line: line.slice(0, 200) });
   };
   for (const rawLine of text.split(/\n|(?<=[.;])\s+/)) {
     const line = rawLine.trim();
@@ -8061,9 +8256,9 @@ function extractLanguageRequirements(text) {
       keep(name, IT_LEVEL_WORDS.find(([re]) => re.test(m[0]))?.[1] ?? null, IT_OPTIONAL.test(line), line);
     }
   }
-  if (!out.has("italian") && detectLanguage(text) === "it")
-    out.set("italian", { language: "italian", level: 4, optional: false, line: "The posting is written in Italian." });
-  return [...out.values()];
+  if (!out2.has("italian") && detectLanguage(text) === "it")
+    out2.set("italian", { language: "italian", level: 4, optional: false, line: "The posting is written in Italian." });
+  return [...out2.values()];
 }
 function postingSignals(text) {
   const q = (re) => re.test(text) ? quoteLine(text, re) : null;
@@ -8166,6 +8361,191 @@ function inferCountry(location) {
   if (!t) return null;
   for (const [re, code] of RULES) if (re.test(t)) return code;
   return null;
+}
+
+// src/core/linkedin.ts
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const src = text.replace(/^﻿/, "");
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else quoted = false;
+      } else field += ch;
+    } else if (ch === '"' && field === "") quoted = true;
+    else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else field += ch;
+  }
+  if (field !== "" || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((c) => c.trim() !== ""));
+}
+var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+function parseLinkedInDate(s) {
+  const t = s.trim();
+  const iso2 = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (iso2) return `${iso2[1]}-${iso2[2]}-${iso2[3]}`;
+  const m = /^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})$/.exec(t);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[2].toLowerCase());
+  if (month < 0) return null;
+  return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+var cleanUrl = (u) => {
+  const t = (u ?? "").trim();
+  if (!/^https?:\/\/([a-z]+\.)?linkedin\.com\//i.test(t)) return null;
+  return t.replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+};
+function headerIndex(rows, must) {
+  return rows.findIndex((r) => {
+    const names = r.map((c) => c.trim().toLowerCase());
+    return must.every((m) => names.includes(m));
+  });
+}
+function parseLinkedInExport(connectionsCsv, messagesCsv) {
+  const warnings = [];
+  const rows = parseCsv(connectionsCsv);
+  const h = headerIndex(rows, ["first name", "last name"]);
+  if (h < 0) throw new Error("This does not look like LinkedIn's Connections.csv (no First Name / Last Name header).");
+  const header = rows[h].map((c) => c.trim().toLowerCase());
+  const col = (name) => header.indexOf(name);
+  const [cFirst, cLast, cUrl, cEmail, cCompany, cPosition, cConnected] = [
+    col("first name"),
+    col("last name"),
+    col("url"),
+    col("email address"),
+    col("company"),
+    col("position"),
+    col("connected on")
+  ];
+  if (cCompany < 0) warnings.push("No Company column: contacts cannot be matched to employers.");
+  const counts = /* @__PURE__ */ new Map();
+  let messageFileUsed = false;
+  if (messagesCsv && messagesCsv.trim()) {
+    const mrows = parseCsv(messagesCsv);
+    const mh = headerIndex(mrows, ["from", "date"]);
+    if (mh < 0) warnings.push("messages.csv was not recognised and was ignored.");
+    else {
+      messageFileUsed = true;
+      const mhead = mrows[mh].map((c) => c.trim().toLowerCase());
+      const [mSender, mRecipients, mDate] = [mhead.indexOf("sender profile url"), mhead.indexOf("recipient profile urls"), mhead.indexOf("date")];
+      for (const r of mrows.slice(mh + 1)) {
+        const date = parseLinkedInDate(r[mDate] ?? "");
+        const people = [r[mSender], ...(r[mRecipients] ?? "").split(/[,;\s]+/)].map(cleanUrl).filter((u) => !!u);
+        for (const url of new Set(people)) {
+          const cur = counts.get(url) ?? { n: 0, last: null };
+          cur.n++;
+          if (date && (!cur.last || date > cur.last)) cur.last = date;
+          counts.set(url, cur);
+        }
+      }
+    }
+  }
+  const seen = /* @__PURE__ */ new Set();
+  const connections = [];
+  let skipped = 0;
+  for (const r of rows.slice(h + 1)) {
+    const first = (r[cFirst] ?? "").trim();
+    const last = (r[cLast] ?? "").trim();
+    const fullName = `${first} ${last}`.trim();
+    if (!fullName) {
+      skipped++;
+      continue;
+    }
+    const profileUrl = cUrl >= 0 ? cleanUrl(r[cUrl]) : null;
+    const key = profileUrl ?? `name:${fullName.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const companyName = cCompany >= 0 ? (r[cCompany] ?? "").trim() || null : null;
+    const m = profileUrl ? counts.get(profileUrl) : void 0;
+    connections.push({
+      key,
+      fullName: fullName.slice(0, 200),
+      firstName: (first || fullName).slice(0, 100),
+      profileUrl,
+      email: cEmail >= 0 ? (r[cEmail] ?? "").trim() || null : null,
+      companyName,
+      companyNorm: companyName ? normalizeCompanyName(companyName) || null : null,
+      position: cPosition >= 0 ? (r[cPosition] ?? "").trim().slice(0, 200) || null : null,
+      connectedOn: cConnected >= 0 ? parseLinkedInDate(r[cConnected] ?? "") : null,
+      messagesCount: m?.n ?? 0,
+      lastMessageAt: m?.last ?? null
+    });
+  }
+  return { connections, skipped, messageFileUsed, warnings };
+}
+function draftReferralAsk(i) {
+  const opener = i.warm ? `Hi ${i.contactFirstName}, hope you're doing well!` : `Hi ${i.contactFirstName}, hope all is well at ${i.company}.`;
+  const link = i.jobUrl ? ` (${i.jobUrl})` : "";
+  return [
+    opener,
+    `I'm applying for the ${i.role} role at ${i.company}${link} and I think my background fits it well.`,
+    "Would you be comfortable referring me? I can send my resume and a two-line summary so it takes you a minute.",
+    "Completely fine if not, and thanks either way!",
+    i.senderName
+  ].join("\n");
+}
+
+// src/core/titles.ts
+var LEVEL_WORDS2 = /* @__PURE__ */ new Set([
+  "senior",
+  "sr",
+  "junior",
+  "jr",
+  "lead",
+  "principal",
+  "staff",
+  "distinguished",
+  "associate",
+  "entry",
+  "level",
+  "i",
+  "ii",
+  "iii",
+  "iv",
+  "v",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "intern",
+  "head",
+  "chief",
+  "mid"
+]);
+var SYNONYMS = [
+  [/\bsoftware development engineer\b/g, "software engineer"],
+  [/\bsde\b/g, "software engineer"],
+  [/\bswe\b/g, "software engineer"],
+  [/\bsoftware developer\b/g, "software engineer"],
+  [/\bml\b/g, "machine learning"],
+  [/\bmle\b/g, "machine learning engineer"],
+  [/\bsre\b/g, "site reliability engineer"],
+  [/\bpm\b/g, "product manager"]
+];
+function titleFamily(title) {
+  let t = title.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  t = t.replace(/\(.*?\)|\[.*?\]/g, " ").replace(/[,/|].*$/, " ").replace(/[^a-z0-9 ]+/g, " ");
+  for (const [re, to] of SYNONYMS) t = t.replace(re, to);
+  return t.split(/\s+/).filter((w) => w && !LEVEL_WORDS2.has(w)).join(" ").trim();
 }
 
 // src/lib/robots.ts
@@ -8323,15 +8703,15 @@ async function getJson(url, f, init = {}) {
   return r.json();
 }
 async function mapLimit(items, n, fn) {
-  const out = new Array(items.length);
+  const out2 = new Array(items.length);
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length) {
       const k = i++;
-      out[k] = await fn(items[k]);
+      out2[k] = await fn(items[k]);
     }
   }));
-  return out;
+  return out2;
 }
 function workdayParts(board) {
   const m = /^(?:https?:\/\/)?([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]+)\/?$/.exec(board.trim());
@@ -8926,12 +9306,12 @@ function countryCode(v) {
   return COUNTRY_NAMES[s] ?? null;
 }
 function jobPostingsIn(html) {
-  const out = [];
+  const out2 = [];
   const visit = (v) => {
     if (Array.isArray(v)) return v.forEach(visit);
     if (!isObj3(v)) return;
     const t = v["@type"];
-    if (t === "JobPosting" || Array.isArray(t) && t.includes("JobPosting")) out.push(v);
+    if (t === "JobPosting" || Array.isArray(t) && t.includes("JobPosting")) out2.push(v);
     if (Array.isArray(v["@graph"])) visit(v["@graph"]);
   };
   for (const m of html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
@@ -8940,7 +9320,7 @@ function jobPostingsIn(html) {
     } catch {
     }
   }
-  return out;
+  return out2;
 }
 function payFromSchema(bs) {
   if (!isObj3(bs)) return null;
@@ -9008,12 +9388,12 @@ function sitemapParts(board) {
   }
 }
 function locs(xml) {
-  const out = [];
+  const out2 = [];
   for (const m of xml.matchAll(/<(?:url|sitemap)>([\s\S]*?)<\/(?:url|sitemap)>/g)) {
     const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/.exec(m[1])?.[1];
-    if (loc) out.push({ loc: loc.replace(/&amp;/g, "&"), lastmod: /<lastmod>\s*([^<\s]+)/.exec(m[1])?.[1] ?? null });
+    if (loc) out2.push({ loc: loc.replace(/&amp;/g, "&"), lastmod: /<lastmod>\s*([^<\s]+)/.exec(m[1])?.[1] ?? null });
   }
-  return out;
+  return out2;
 }
 async function fetchSitemap(boardIn, opts = {}) {
   const { board, place } = splitDefault(boardIn);
@@ -9057,7 +9437,7 @@ async function fetchSitemap(boardIn, opts = {}) {
     if (known.has(id)) touch.push(id);
     else if ((!titled || TECH_TITLE.test(words2)) && !ELSEWHERE.test(words2.toLowerCase())) todo.push(e.loc);
   }
-  const out = [];
+  const out2 = [];
   for (const url of todo.slice(0, opts.maxDetails ?? 300)) {
     let html;
     try {
@@ -9069,9 +9449,9 @@ async function fetchSitemap(boardIn, opts = {}) {
     await sleep2(gap);
     const jp = jobPostingsIn(html)[0] ?? microdataPosting(html);
     const n = jp && fromJobPosting(jp, "sitemap", new URL(url).pathname, url);
-    if (n && TECH_TITLE.test(n.job.title)) out.push(withPlace(n.job, place));
+    if (n && TECH_TITLE.test(n.job.title)) out2.push(withPlace(n.job, place));
   }
-  return { jobs: out, touch, complete: complete && jobs.length > 0, listed: jobs.length, sample: (todo.length ? todo : jobs.map((e) => e.loc)).slice(0, 3) };
+  return { jobs: out2, touch, complete: complete && jobs.length > 0, listed: jobs.length, sample: (todo.length ? todo : jobs.map((e) => e.loc)).slice(0, 3) };
 }
 async function fetchTeamtailor(board, opts = {}) {
   const f = opts.fetcher ?? fetch;
@@ -9094,12 +9474,12 @@ async function fetchTeamtailor(board, opts = {}) {
   }
   return { jobs, touch: [], complete, name };
 }
-var xmlText = (block, tag) => {
-  const m = new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(block);
+var xmlText = (block, tag2) => {
+  const m = new RegExp(`<${tag2}>([\\s\\S]*?)</${tag2}>`).exec(block);
   return m ? m[1].replace(/^<!\[CDATA\[|\]\]>$/g, "").trim() : null;
 };
 function parsePersonio(xml, host) {
-  const out = [];
+  const out2 = [];
   for (const m of xml.matchAll(/<position>([\s\S]*?)<\/position>/g)) {
     const b = m[1];
     const id = xmlText(b, "id"), title = xmlText(b, "name");
@@ -9111,7 +9491,7 @@ function parsePersonio(xml, host) {
     const { text, integrity } = guardedDescription(parts);
     const offices = [xmlText(b, "office"), ...[...b.matchAll(/<office>([^<]+)<\/office>/g)].map((o) => o[1])].filter(Boolean);
     const location = [...new Set(offices)].join("; ") || null;
-    out.push({
+    out2.push({
       atsVendor: "personio",
       atsJobId: id,
       title,
@@ -9124,7 +9504,7 @@ function parsePersonio(xml, host) {
       integrity
     });
   }
-  return out;
+  return out2;
 }
 async function fetchPersonio(board, opts = {}) {
   const host = board.includes(".") ? board : `${board}.jobs.personio.de`;
@@ -9539,6 +9919,88 @@ function parseAshby(body) {
   });
 }
 
+// src/dedupe.ts
+var STOP = /* @__PURE__ */ new Set([
+  "and",
+  "the",
+  "of",
+  "for",
+  "to",
+  "in",
+  "at",
+  "a",
+  "an",
+  "remote",
+  "hybrid",
+  "onsite",
+  "on",
+  "site",
+  "us",
+  "usa",
+  "uk",
+  "new",
+  "york",
+  "nyc",
+  "ny",
+  "sf",
+  "san",
+  "francisco",
+  "bay",
+  "area",
+  "la",
+  "seattle",
+  "boston",
+  "austin",
+  "chicago",
+  "london",
+  "dublin",
+  "toronto",
+  "emea",
+  "amer",
+  "americas",
+  "apac",
+  "east",
+  "west",
+  "coast",
+  "central",
+  "north",
+  "south",
+  "america"
+]);
+function titleTokens(title) {
+  return new Set(titleFamily(title).split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w)));
+}
+function titleSimilarity(a, b) {
+  const x = titleTokens(a), y = titleTokens(b);
+  if (!x.size || !y.size) return 0;
+  let inter = 0;
+  for (const w of x) if (y.has(w)) inter++;
+  return inter / (x.size + y.size - inter);
+}
+function foldNearDuplicates(items, threshold = 0.8) {
+  const sorted = [...items].sort((a, b) => b.prescore - a.prescore);
+  const kept = [];
+  let folded = 0;
+  for (const it of sorted) {
+    const co = normalizeCompanyName(it.company);
+    const home = kept.find((k) => normalizeCompanyName(k.company) === co && titleSimilarity(k.title, it.title) >= threshold);
+    if (home) {
+      (home.alsoAt ??= []).push({ title: it.title, location: it.location, url: it.url });
+      folded++;
+    } else kept.push({ ...it });
+  }
+  return { kept, folded };
+}
+function repostVerdict(entry, postedAt, now = /* @__PURE__ */ new Date(), gapDays = 21, openDays = 60) {
+  const first = Date.parse(entry.first);
+  const daysSinceFirst = Math.floor((now.getTime() - first) / 864e5);
+  const posted = postedAt ? Date.parse(postedAt) : NaN;
+  const repost = Number.isFinite(posted) && posted - first >= gapDays * 864e5;
+  const longRunning = daysSinceFirst >= openDays;
+  const note = repost ? `reposted: first seen ${entry.first.slice(0, 10)}, posted again ${new Date(posted).toISOString().slice(0, 10)}` : longRunning ? `listed for ${daysSinceFirst}+ days` : null;
+  return { repost, longRunning, daysSinceFirst, note };
+}
+
 // src/freehire.ts
 var FREEHIRE_API = process.env.FREEHIRE_API_URL ?? "https://freehire.me";
 var UA4 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
@@ -9576,48 +10038,246 @@ function parseFreehire(j) {
 }
 async function searchFreehire(opts) {
   const f = opts.fetcher ?? fetch;
-  const out = [];
+  const out2 = [];
   for (let page = 0, offset = 0; page < (opts.maxPages ?? 3); page++) {
     const url = `${FREEHIRE_API}/api/v1/agent/jobs/search?q=${encodeURIComponent(opts.q)}&countries=${opts.country}&posted_within_days=${opts.days}&limit=100&offset=${offset}&description_format=html`;
     let r;
     try {
       r = await f(url, { headers: UA4 });
     } catch (e) {
-      return { jobs: out, stopped: e.message };
+      return { jobs: out2, stopped: e.message };
     }
     if (!r.ok) {
       await r.body?.cancel().catch(() => {
       });
-      return { jobs: out, stopped: `HTTP ${r.status}` };
+      return { jobs: out2, stopped: `HTTP ${r.status}` };
     }
     const body = await r.json();
     const list = isObj5(body) && Array.isArray(body.data) ? body.data : [];
     for (const j of list) {
       const p = parseFreehire(j);
-      if (p) out.push(p);
+      if (p) out2.push(p);
     }
     offset += list.length;
     if (list.length < 100) break;
     await new Promise((res) => setTimeout(res, opts.gapMs ?? 1e3));
   }
-  return { jobs: out, stopped: null };
+  return { jobs: out2, stopped: null };
 }
 
-// src/cli.ts
+// src/gaps.ts
+function families(postings, top = 5) {
+  const n = /* @__PURE__ */ new Map();
+  for (const p of postings) {
+    const f = titleFamily(p.title) || "other";
+    n.set(f, (n.get(f) ?? 0) + 1);
+  }
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, top).map(([f]) => f);
+}
+function skillGaps(postings, cvText, minPostings = 2) {
+  const cv = new Set(findSkills(cvText).map((s) => s.toLowerCase()));
+  const fams = families(postings);
+  const strong = postings.filter((p) => (p.fit ?? 0) >= 75);
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of postings) {
+    const fam = fams.includes(titleFamily(p.title)) ? titleFamily(p.title) : "other";
+    for (const s of new Set(findSkills(`${p.title}
+${p.text}`).map((x) => x.toLowerCase()))) {
+      const c = counts.get(s) ?? { n: 0, strong: 0, fam: {} };
+      c.n++;
+      if ((p.fit ?? 0) >= 75) c.strong++;
+      c.fam[fam] = (c.fam[fam] ?? 0) + 1;
+      counts.set(s, c);
+    }
+  }
+  const rows = [...counts.entries()].filter(([, c]) => c.n >= minPostings).map(([skill, c]) => ({ skill, postings: c.n, share: c.n / postings.length, strongFitShare: strong.length ? c.strong / strong.length : null, inCv: cv.has(skill), families: c.fam })).sort((a, b) => Number(a.inCv) - Number(b.inCv) || b.postings - a.postings);
+  return { rows, families: [...fams, "other"], total: postings.length };
+}
+function gapMarkdown(r, limit = 25) {
+  const shade = (x) => x >= 0.6 ? "\u2588" : x >= 0.35 ? "\u2593" : x >= 0.15 ? "\u2592" : x > 0 ? "\u2591" : "\xB7";
+  const famTotals = {};
+  for (const row of r.rows) for (const [f, n] of Object.entries(row.families)) famTotals[f] = Math.max(famTotals[f] ?? 0, n);
+  const head = `| Skill | In CV | Postings | ${r.families.join(" | ")} |
+|---|---|---|${r.families.map(() => "---").join("|")}|`;
+  const lines = r.rows.slice(0, limit).map((row) => `| ${row.skill} | ${row.inCv ? "yes" : "**no**"} | ${row.postings} (${Math.round(row.share * 100)}%) | ${r.families.map((f) => shade((row.families[f] ?? 0) / Math.max(1, famTotals[f] ?? 1))).join(" | ")} |`);
+  return [`${r.total} postings. Shade = how often the skill appears within that role family (\u2588 most, \xB7 never).`, "", head, ...lines].join("\n");
+}
+
+// src/referrals.ts
+function fromLinkedIn(conns) {
+  return conns.map((c) => ({
+    key: c.key,
+    name: c.fullName,
+    firstName: c.firstName,
+    company: c.companyName,
+    companyNorm: c.companyNorm,
+    title: c.position,
+    email: c.email,
+    profileUrl: c.profileUrl,
+    source: "linkedin",
+    since: c.connectedOn,
+    messages: c.messagesCount,
+    lastContact: c.lastMessageAt
+  }));
+}
+function table(csv) {
+  const rows = parseCsv(csv).filter((r) => r.some((c) => c.trim()));
+  return { head: (rows[0] ?? []).map((h) => h.trim().toLowerCase()), rows: rows.slice(1) };
+}
+function fromGoogleCsv(csv) {
+  const { head, rows } = table(csv);
+  const col = (...names) => names.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1;
+  const [first, last, name, org, title, email] = [
+    col("first name", "given name"),
+    col("last name", "family name"),
+    col("name"),
+    col("organization name", "organization 1 - name"),
+    col("organization title", "organization 1 - title"),
+    col("e-mail 1 - value", "email 1 - value")
+  ];
+  return rows.map((r) => {
+    const full = name >= 0 && r[name]?.trim() || `${r[first] ?? ""} ${r[last] ?? ""}`.trim();
+    const company = org >= 0 && r[org]?.trim() || null;
+    const mail = email >= 0 && r[email]?.trim() || null;
+    return {
+      key: mail ? `mail:${mail.toLowerCase()}` : `name:${full.toLowerCase()}`,
+      name: full,
+      firstName: (r[first] ?? full.split(" ")[0] ?? "").trim(),
+      company,
+      companyNorm: company ? normalizeCompanyName(company) || null : null,
+      title: title >= 0 && r[title]?.trim() || null,
+      email: mail,
+      profileUrl: null,
+      source: "google",
+      since: null,
+      messages: 0,
+      lastContact: null
+    };
+  }).filter((c) => c.name);
+}
+function fromGenericCsv(csv) {
+  const { head, rows } = table(csv);
+  const i = (n) => head.indexOf(n);
+  return rows.map((r) => {
+    const full = (r[i("name")] ?? `${r[i("first")] ?? r[i("first name")] ?? ""} ${r[i("last")] ?? r[i("last name")] ?? ""}`).trim();
+    const company = r[i("company")]?.trim() || null;
+    const email = r[i("email")]?.trim() || null;
+    return {
+      key: email ? `mail:${email.toLowerCase()}` : `name:${full.toLowerCase()}`,
+      name: full,
+      firstName: full.split(" ")[0] ?? full,
+      company,
+      companyNorm: company ? normalizeCompanyName(company) || null : null,
+      title: r[i("title")]?.trim() || null,
+      email,
+      profileUrl: r[i("url")]?.trim() || null,
+      source: "csv",
+      since: null,
+      messages: Number(r[i("messages")] ?? 0) || 0,
+      lastContact: r[i("last_contact")]?.trim() || null
+    };
+  }).filter((c) => c.name);
+}
+function importLinkedIn(connectionsCsv, messagesCsv) {
+  const r = parseLinkedInExport(connectionsCsv, messagesCsv);
+  return { contacts: fromLinkedIn(r.connections), warnings: r.warnings, skipped: r.skipped };
+}
+function mergeContacts(...lists) {
+  const by = /* @__PURE__ */ new Map();
+  for (const list of lists) for (const c of list) {
+    const cur = by.get(c.key);
+    if (!cur) {
+      by.set(c.key, c);
+      continue;
+    }
+    for (const k of Object.keys(c)) if ((cur[k] === null || cur[k] === "" || cur[k] === 0) && c[k]) cur[k] = c[k];
+  }
+  return [...by.values()];
+}
+function warmth(c, now = /* @__PURE__ */ new Date()) {
+  let s = Math.min(40, c.messages * 8);
+  if (c.lastContact) {
+    const days = (now.getTime() - Date.parse(c.lastContact)) / 864e5;
+    s += days < 90 ? 40 : days < 365 ? 25 : days < 1095 ? 10 : 0;
+  }
+  if (c.email) s += 10;
+  if (c.title && /recruit|talent|hiring|people partner/i.test(c.title)) s += 10;
+  return Math.min(100, Math.round(s));
+}
+function matchTargets(contacts, targets, senderName, now = /* @__PURE__ */ new Date()) {
+  const out2 = [];
+  for (const t of targets) {
+    const norm = normalizeCompanyName(t.company);
+    if (!norm) continue;
+    const people = contacts.filter((c) => c.companyNorm && (c.companyNorm === norm || c.companyNorm.startsWith(`${norm} `)));
+    if (!people.length) continue;
+    out2.push({
+      company: t.company,
+      role: t.role ?? null,
+      contacts: people.map((c) => {
+        const w = warmth(c, now);
+        return { ...c, warmth: w, ask: draftReferralAsk({ contactFirstName: c.firstName, company: t.company, role: t.role ?? "open", jobUrl: t.url ?? null, senderName, warm: w >= 40 }) };
+      }).sort((a, b) => b.warmth - a.warmth).slice(0, 8)
+    });
+  }
+  return out2.sort((a, b) => (b.contacts[0]?.warmth ?? 0) - (a.contacts[0]?.warmth ?? 0));
+}
+
+// src/shared.ts
+var import_yaml = __toESM(require_dist(), 1);
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 var ROOT = resolve(dirname(new URL(import.meta.url).pathname), "../../..");
-var [cmd, ...rest] = process.argv.slice(2);
+var UA5 = "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)";
+var argv = process.argv.slice(2);
+var [cmd, ...rest] = argv;
 var flag = (name) => {
   const i = rest.indexOf(`--${name}`);
   return i >= 0 ? rest[i + 1] : void 0;
 };
 var has = (name) => rest.includes(`--${name}`);
-var VALUE_FLAGS = /* @__PURE__ */ new Set(["--me", "--days", "--limit", "--out", "--score", "--note", "--country"]);
+var VALUE_FLAGS = /* @__PURE__ */ new Set([
+  "--me",
+  "--days",
+  "--limit",
+  "--out",
+  "--score",
+  "--note",
+  "--country",
+  "--messages",
+  "--google",
+  "--csv",
+  "--text",
+  "--pages",
+  "--required",
+  "--posting",
+  "--companies",
+  "--role",
+  "--url",
+  "--min-pages",
+  "--max-pages",
+  "--sender",
+  "--linkedin",
+  "--limit"
+]);
 var positional = rest.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(rest[i - 1] ?? ""));
+var meDir = resolve(flag("me") ?? process.env.CAREER_AGENT_ME ?? (existsSync(join(process.cwd(), "me")) || !existsSync(join(ROOT, "me")) ? join(process.cwd(), "me") : join(ROOT, "me")));
+var statePath = (name) => join(meDir, "state", name);
+function readJson(path, fallback) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback;
+}
+function writeJson(path, value) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(value, null, 1));
+}
+function readYaml(path) {
+  return existsSync(path) ? (0, import_yaml.parse)(readFileSync(path, "utf8")) : null;
+}
 function readCsv(path) {
   if (!existsSync(path)) return [];
-  const lines = readFileSync(path, "utf8").split(/\r?\n/).filter((l) => l.trim());
+  const lines = readFileSync(path, "utf8").replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
   const split = (l) => {
-    const out = [];
+    const out2 = [];
     let cur = "", q = false;
     for (let i = 0; i < l.length; i++) {
       const c = l[i];
@@ -9629,24 +10289,19 @@ function readCsv(path) {
         else cur += c;
       } else if (c === '"') q = true;
       else if (c === ",") {
-        out.push(cur);
+        out2.push(cur);
         cur = "";
       } else cur += c;
     }
-    out.push(cur);
-    return out;
+    out2.push(cur);
+    return out2;
   };
   const head = split(lines[0] ?? "");
   return lines.slice(1).map((l) => Object.fromEntries(split(l).map((v, i) => [head[i] ?? `c${i}`, v])));
 }
-var meDir = resolve(flag("me") ?? join(ROOT, "me"));
-var statePath = join(meDir, "state", "seen.json");
-var loadSeen = () => existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : {};
-var saveSeen = (s) => {
-  mkdirSync(dirname(statePath), { recursive: true });
-  writeFileSync(statePath, JSON.stringify(s, null, 1));
-};
 var jobKey = (company, title) => `${normalizeCompanyName(company).toLowerCase().replace(/ /g, "-")}__${title.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+var loadSeen = () => readJson(statePath("seen.json"), {});
+var saveSeen = (s) => writeJson(statePath("seen.json"), s);
 var sponsorCache = null;
 function sponsorFilings(company, country = "US") {
   if (!sponsorCache) {
@@ -9664,6 +10319,155 @@ function sponsorFilings(company, country = "US") {
   }
   return any ? sum : 0;
 }
+function reason(e) {
+  const err = e;
+  return `${err.name && err.name !== "Error" ? err.name + ": " : ""}${err.message ?? String(e)}${err.cause?.code ? ` (${err.cause.code})` : ""}`.slice(0, 200);
+}
+var today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+var out = (v) => console.log(JSON.stringify(v, null, 1));
+
+// src/signals.ts
+var decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+var tag = (block, name) => {
+  const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i").exec(block);
+  return m ? decode(m[1]) : "";
+};
+function parseFeed(xml) {
+  const blocks = [...xml.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)].map((m) => m[0]);
+  return blocks.map((b) => {
+    const atomLink = /<link\b[^>]*href="([^"]+)"/i.exec(b)?.[1] ?? null;
+    const link = tag(b, "link") || atomLink;
+    const date = tag(b, "pubDate") || tag(b, "updated") || tag(b, "published") || tag(b, "dc:date") || null;
+    const iso2 = date && !Number.isNaN(Date.parse(date)) ? new Date(date).toISOString() : null;
+    return { title: tag(b, "title"), link: link || null, date: iso2, summary: (tag(b, "description") || tag(b, "summary") || tag(b, "content")).slice(0, 600) };
+  }).filter((i) => i.title);
+}
+function classify(item, rules) {
+  const text = ` ${`${item.title} ${item.summary}`.toLowerCase().replace(/[^a-z0-9$€£%]+/g, " ")} `;
+  const categories = [];
+  const matched = [];
+  let score = 0;
+  for (const r of rules) {
+    const hits = r.phrases.filter((p) => text.includes(` ${p.toLowerCase().replace(/[^a-z0-9$€£%]+/g, " ").trim()} `));
+    if (hits.length) {
+      categories.push(r.category);
+      matched.push(...hits);
+      score += r.weight ?? 1;
+    }
+  }
+  return { categories, score, matched };
+}
+async function runSignals(companies, rules, maxAgeDays = 45) {
+  const path = statePath("signals.json");
+  const state = readJson(path, { seen: [] });
+  const seen = new Set(state.seen);
+  const f = politeFetch(fetch);
+  const signals = [];
+  const log = [];
+  for (const c of companies) {
+    for (const url of c.feeds ?? []) {
+      try {
+        const r = await f(url, { headers: { "user-agent": UA5, accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" } });
+        if (!r.ok) {
+          await r.body?.cancel().catch(() => {
+          });
+          log.push(`${c.name}: ${url} HTTP ${r.status}`);
+          continue;
+        }
+        const items = parseFeed(await r.text());
+        let n = 0;
+        for (const it of items) {
+          const id = it.link ?? `${c.name}|${it.title}`;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          if (it.date && Date.now() - Date.parse(it.date) > maxAgeDays * 864e5) continue;
+          const k = classify(it, rules);
+          if (k.categories.length) {
+            signals.push({ ...it, company: c.name, ...k });
+            n++;
+          }
+        }
+        log.push(`${c.name}: ${items.length} items, ${n} new signal${n === 1 ? "" : "s"}`);
+      } catch (e) {
+        log.push(`${c.name}: ${url} ${reason(e)}`);
+      }
+    }
+  }
+  writeJson(path, { seen: [...seen].slice(-5e3), last: (/* @__PURE__ */ new Date()).toISOString() });
+  signals.sort((a, b) => b.score - a.score || (b.date ?? "").localeCompare(a.date ?? ""));
+  const latestPath = statePath("signals-latest.json");
+  const prior = readJson(latestPath, { signals: [] }).signals.filter((s) => !s.date || Date.now() - Date.parse(s.date) < maxAgeDays * 864e5);
+  writeJson(latestPath, { updated: (/* @__PURE__ */ new Date()).toISOString(), signals: [...signals, ...prior].slice(0, 200) });
+  return { signals, log };
+}
+
+// src/watch.ts
+function titleMatches(title, roles, exclude = []) {
+  const t = ` ${title.toLowerCase().replace(/[^a-z0-9+#]+/g, " ")} `;
+  if (exclude.some((x) => t.includes(` ${x.toLowerCase()} `))) return false;
+  return roles.some((r) => r.toLowerCase().split(/\s+/).filter(Boolean).every((w) => t.includes(` ${w} `) || t.includes(` ${w}s `)));
+}
+function placeMatches(job, countries) {
+  if (!countries?.length) return true;
+  const c = inferCountry(job.locationText);
+  if (!c) return job.remoteType === "remote" || !job.locationText;
+  return countries.map((x) => x.toUpperCase().replace(/^UK$/, "GB")).includes(c);
+}
+function newMatches(company, jobs, w, known, now = /* @__PURE__ */ new Date()) {
+  const out2 = [];
+  for (const j of jobs) {
+    if (!titleMatches(j.title, w.roles, w.exclude) || !placeMatches(j, w.countries)) continue;
+    const key = jobKey(company.name, j.title);
+    if (known.has(key)) continue;
+    known.add(key);
+    out2.push({
+      key,
+      company: company.name,
+      tier: company.tier ?? null,
+      title: j.title,
+      location: j.locationText,
+      remote: j.remoteType,
+      url: j.applyUrl,
+      postedAt: j.postedAt,
+      found: now.toISOString()
+    });
+  }
+  return out2;
+}
+async function runWatch(w, opts = {}) {
+  const statePathWatch = statePath("watch.json");
+  const state = readJson(statePathWatch, { known: [], runs: 0 });
+  const known = new Set(state.known);
+  const firstRun = opts.first ?? state.runs === 0;
+  const f = politeFetch(fetch);
+  const alerts = [];
+  const log = [];
+  for (const c of w.companies) {
+    if (!c.board) {
+      log.push(`${c.name}: no board set (add board: vendor:board)`);
+      continue;
+    }
+    const [vendor, ...b] = c.board.split(":");
+    try {
+      const r = await fetchAny({ vendor, board: b.join(":") }, { fetcher: f, maxDetails: 25 });
+      const found = newMatches(c, r.jobs, w, known);
+      alerts.push(...found);
+      log.push(`${c.name}: ${r.jobs.length} open, ${found.length} new match${found.length === 1 ? "" : "es"}`);
+    } catch (e) {
+      log.push(`${c.name}: ${reason(e)}`);
+    }
+  }
+  writeJson(statePathWatch, { known: [...known], runs: state.runs + 1, last: (/* @__PURE__ */ new Date()).toISOString() });
+  const fresh = firstRun ? [] : alerts;
+  if (fresh.length) {
+    const path = statePath(`alerts-${today()}.json`);
+    const prior = readJson(path, []);
+    writeJson(path, [...prior, ...fresh]);
+  }
+  return { firstRun, baseline: firstRun ? alerts.length : 0, alerts: fresh, log };
+}
+
+// src/cli.ts
 function words(s) {
   return new Set(s.toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 1));
 }
@@ -9710,12 +10514,11 @@ function prescore(c, p) {
   return { score: Math.round(s), why };
 }
 async function run() {
-  const prefsPath = join(meDir, "preferences.yaml");
-  if (!existsSync(prefsPath)) {
-    console.error(`No ${prefsPath}: run /setup first.`);
+  const p = readYaml(join2(meDir, "preferences.yaml"));
+  if (!p) {
+    console.error(`No ${join2(meDir, "preferences.yaml")}: run /setup first.`);
     process.exit(2);
   }
-  const p = (0, import_yaml.parse)(readFileSync(prefsPath, "utf8"));
   const days = Number(flag("days") ?? p.sources?.days ?? 3);
   const limit = Number(flag("limit") ?? 60);
   const countries = (p.countries ?? ["US"]).map((c) => c.toUpperCase());
@@ -9724,12 +10527,14 @@ async function run() {
   const avoid = new Set((p.companies?.avoid ?? []).map(normalizeCompanyName));
   const exclude = (p.exclude_titles ?? []).map((x) => x.toLowerCase());
   const seen = loadSeen();
+  const now = /* @__PURE__ */ new Date();
   const f = politeFetch(fetch);
   const raw = [];
   const log = [];
   if (p.sources?.boards !== false && !has("no-boards")) {
-    const boards = [...readCsv(join(ROOT, "data", "companies.csv")), ...readCsv(join(meDir, "companies.csv"))].filter((b) => b.ats_vendor && b.ats_board);
+    const boards = [...readCsv(join2(ROOT, "data", "companies.csv")), ...readCsv(join2(meDir, "companies.csv"))].filter((b) => b.ats_vendor && b.ats_board);
     let i = 0, ok = 0, failed = 0;
+    const failures = [];
     const worker = async () => {
       while (i < boards.length) {
         const b = boards[i++];
@@ -9743,7 +10548,6 @@ async function run() {
         }
       }
     };
-    const failures = [];
     await Promise.all(Array.from({ length: 6 }, worker));
     log.push(`boards: ${ok} read, ${failed} failed, of ${boards.length}`);
     for (const x of failures.slice(0, 25)) log.push(`  ${x}`);
@@ -9758,11 +10562,19 @@ async function run() {
     }
   }
   const byKey = /* @__PURE__ */ new Map();
-  let dropped = { seen: 0, country: 0, title: 0, avoid: 0, gate: 0, pay: 0, sponsor: 0, remote: 0, old: 0 };
+  const reposts = [];
+  const dropped = { seen: 0, country: 0, title: 0, avoid: 0, gate: 0, pay: 0, sponsor: 0, remote: 0, old: 0, duplicate: 0 };
   for (const { job: j, company, source, country: c0 } of raw) {
     const key = jobKey(company, j.title);
     if (byKey.has(key)) continue;
-    if (seen[key]) {
+    const prior = seen[key];
+    if (prior) {
+      const v = repostVerdict(prior, j.postedAt, now);
+      if (prior.last?.slice(0, 10) !== now.toISOString().slice(0, 10)) prior.n = (prior.n ?? 1) + 1;
+      prior.last = now.toISOString();
+      if (j.postedAt && (!prior.posted || j.postedAt > prior.posted)) prior.posted = j.postedAt;
+      if (v.repost && prior.status !== "applied" && !reposts.some((r) => r.key === key))
+        reposts.push({ key, company, title: j.title, url: j.applyUrl, note: v.note, status: prior.status });
       dropped.seen++;
       continue;
     }
@@ -9807,7 +10619,7 @@ async function run() {
     const notes = gates.flatMap((g) => g.notes);
     if (verdict === "FAIL") {
       dropped.gate++;
-      seen[key] = { first: (/* @__PURE__ */ new Date()).toISOString(), status: "gate-fail", note: notes.join(" | ").slice(0, 300), title: j.title, company, url: j.applyUrl };
+      seen[key] = { first: now.toISOString(), status: "gate-fail", note: notes.join(" | ").slice(0, 300), title: j.title, company, url: j.applyUrl, last: now.toISOString(), n: 1, posted: j.postedAt };
       continue;
     }
     const filings = country === "US" || !country ? sponsorFilings(company, "US") : sponsorFilings(company, country);
@@ -9833,34 +10645,99 @@ async function run() {
     const { score, why } = prescore(base, p);
     byKey.set(key, { ...base, prescore: score, why });
   }
-  const list = [...byKey.values()].sort((a, b) => b.prescore - a.prescore).slice(0, limit);
-  const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-  const out = flag("out") ?? join(meDir, "state", `candidates-${day}.json`);
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify({ generated: (/* @__PURE__ */ new Date()).toISOString(), days, log, dropped, total: byKey.size, candidates: list }, null, 1));
-  for (const c of list) seen[c.key] ??= { first: (/* @__PURE__ */ new Date()).toISOString(), status: "candidate", title: c.title, company: c.company, url: c.url };
+  const { kept, folded } = foldNearDuplicates([...byKey.values()]);
+  dropped.duplicate = folded;
+  const list = kept.sort((a, b) => b.prescore - a.prescore).slice(0, limit);
+  for (const c of list) if (c.alsoAt?.length) c.why.push(`also posted ${c.alsoAt.length}\xD7 more (folded)`);
+  const path = flag("out") ?? statePath(`candidates-${today()}.json`);
+  writeJson(path, { generated: now.toISOString(), days, log, dropped, total: kept.length, reposts, candidates: list });
+  for (const c of [...list, ...list.flatMap((x) => (x.alsoAt ?? []).map((a) => ({ ...x, key: jobKey(x.company, a.title), title: a.title, url: a.url })))])
+    seen[c.key] ??= { first: now.toISOString(), status: "candidate", title: c.title, company: c.company, url: c.url, last: now.toISOString(), n: 1, posted: c.postedAt };
   saveSeen(seen);
-  console.log(JSON.stringify({ wrote: out, fetched: raw.length, kept: byKey.size, offered: list.length, dropped, log }, null, 1));
+  out({ wrote: path, fetched: raw.length, kept: kept.length, offered: list.length, reposts: reposts.length, dropped, log });
+}
+function trackerTargets() {
+  const rows = readCsv(statePath("applications.csv"));
+  const open = rows.filter((r) => !["Rejected", "Withdrawn", "Accepted", "No response"].includes(r.Status ?? ""));
+  const t = open.map((r) => ({ company: r.Company ?? "", role: r.Role, url: r["Posting URL"] || null }));
+  const w = readYaml(join2(meDir, "watchlist.yaml"));
+  for (const c of w?.companies ?? []) if (!t.some((x) => normalizeCompanyName(x.company) === normalizeCompanyName(c.name))) t.push({ company: c.name });
+  return t.filter((x) => x.company);
+}
+async function referrals() {
+  const sub = positional[0];
+  const store = join2(meDir, "network", "contacts.json");
+  if (sub === "import") {
+    const lists = [readJson(store, [])];
+    const warnings = [];
+    const li = flag("linkedin");
+    if (li) {
+      const r = importLinkedIn(readFileSync2(li, "utf8"), flag("messages") ? readFileSync2(flag("messages"), "utf8") : null);
+      lists.push(r.contacts);
+      warnings.push(...r.warnings);
+    }
+    if (flag("google")) lists.push(fromGoogleCsv(readFileSync2(flag("google"), "utf8")));
+    if (flag("csv")) lists.push(fromGenericCsv(readFileSync2(flag("csv"), "utf8")));
+    const merged = mergeContacts(...lists);
+    writeJson(store, merged);
+    const companies = new Set(merged.map((c) => c.companyNorm).filter(Boolean));
+    return out({ wrote: store, contacts: merged.length, companies: companies.size, warnings });
+  }
+  if (sub === "match") {
+    const contacts = readJson(store, []);
+    if (!contacts.length) {
+      console.error(`No contacts yet: scout referrals import --linkedin Connections.csv (see /referrals).`);
+      process.exit(2);
+    }
+    const targets = flag("companies") ? flag("companies").split(",").map((c) => ({ company: c.trim() })) : trackerTargets();
+    const cv = readYaml(join2(meDir, "cv.yaml"));
+    const matches2 = matchTargets(contacts, targets, flag("sender") ?? cv?.basics?.name ?? "");
+    writeJson(statePath(`referrals-${today()}.json`), matches2);
+    return out({ targets: targets.length, withContacts: matches2.length, matches: matches2.map((m) => ({ ...m, contacts: m.contacts.map(({ ask, ...c }) => ({ name: c.name, title: c.title, warmth: c.warmth, source: c.source, email: c.email, profileUrl: c.profileUrl, ask })) })) });
+  }
+  console.error("usage: referrals import [--linkedin F] [--messages F] [--google F] [--csv F] | referrals match [--companies A,B] [--sender NAME]");
+  process.exit(2);
+}
+function postingsForGaps(days) {
+  const stateDir = join2(meDir, "state");
+  const cutoff = Date.now() - days * 864e5;
+  const seen = loadSeen();
+  const posts = /* @__PURE__ */ new Map();
+  if (existsSync2(stateDir)) for (const f of readdirSync(stateDir).filter((x) => /^candidates-\d{4}-\d{2}-\d{2}\.json$/.test(x))) {
+    if (Date.parse(f.slice(11, 21)) < cutoff) continue;
+    const d = readJson(join2(stateDir, f), { candidates: [] });
+    for (const c of d.candidates) posts.set(c.key, { title: c.title, text: c.description, fit: seen[c.key]?.score ?? null });
+  }
+  const appDir = join2(meDir, "applications");
+  if (existsSync2(appDir)) for (const k of readdirSync(appDir)) {
+    const pth = join2(appDir, k, "posting.md");
+    if (existsSync2(pth)) posts.set(k, { title: readFileSync2(pth, "utf8").split("\n").find((l) => l.startsWith("# "))?.slice(2) ?? k, text: readFileSync2(pth, "utf8"), fit: seen[k]?.score ?? null });
+  }
+  return [...posts.values()];
 }
 async function main() {
   if (cmd === "run") return run();
   if (cmd === "board") {
     const [vendor, ...b] = (positional[0] ?? "").split(":");
     const r = await fetchAny({ vendor, board: b.join(":") }, { fetcher: politeFetch(fetch), maxPages: 2, maxDetails: 3 });
-    return console.log(JSON.stringify({ jobs: r.jobs.length, complete: r.complete, listed: r.listed, sample: r.jobs.slice(0, 3).map((j) => ({ title: j.title, location: j.locationText, url: j.applyUrl })) }, null, 1));
+    return out({ jobs: r.jobs.length, complete: r.complete, listed: r.listed, sample: r.jobs.slice(0, 3).map((j) => ({ title: j.title, location: j.locationText, url: j.applyUrl })) });
   }
   if (cmd === "guard") {
-    const src = positional[0] && positional[0] !== "-" ? readFileSync(positional[0], "utf8") : readFileSync(0, "utf8");
+    const src = positional[0] && positional[0] !== "-" ? readFileSync2(positional[0], "utf8") : readFileSync2(0, "utf8");
     const { text, report } = guardPosting(src);
-    return console.log(JSON.stringify({ report, text }, null, 1));
+    return out({ report, text });
   }
   if (cmd === "fetch") {
     const url = positional[0];
-    const r = await politeFetch(fetch)(url, { headers: { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "text/html,application/json" } });
+    if (/(^|\.)linkedin\.com$/i.test(new URL(url).hostname)) {
+      console.error("scout: linkedin.com is never fetched; find the employer's own posting.");
+      process.exit(2);
+    }
+    const r = await politeFetch(fetch)(url, { headers: { "user-agent": UA5, accept: "text/html,application/json" } });
     const body = await r.text();
     const jp = jobPostingsIn(body)[0];
     const { text, report } = guardPosting(jp && typeof jp.description === "string" ? `<h1>${jp.title ?? ""}</h1>${jp.description}` : body);
-    return console.log(JSON.stringify({ status: r.status, structured: !!jp, title: jp?.title ?? null, report, text: text.slice(0, 2e4) }, null, 1));
+    return out({ status: r.status, structured: !!jp, title: jp?.title ?? null, report, text: text.slice(0, 2e4) });
   }
   if (cmd === "sponsor") {
     const name = positional.join(" ");
@@ -9877,12 +10754,54 @@ async function main() {
     saveSeen(s);
     return console.log(JSON.stringify({ key, ...s[key] }));
   }
-  console.error("commands: run | board | guard | fetch | sponsor | mark   (see the header of tools/scout/src/cli.ts)");
+  if (cmd === "watch") {
+    const w = readYaml(join2(meDir, "watchlist.yaml"));
+    if (!w?.companies?.length) {
+      console.error(`No companies in ${join2(meDir, "watchlist.yaml")} (copy me.example/watchlist.yaml).`);
+      process.exit(2);
+    }
+    return out(await runWatch(w, { first: has("first") }));
+  }
+  if (cmd === "signals") {
+    const w = readYaml(join2(meDir, "watchlist.yaml"));
+    const rules = readYaml(join2(meDir, "signals.yaml")) ?? readYaml(join2(ROOT, "data", "signals.yaml"));
+    if (!w?.companies?.some((c) => c.feeds?.length)) {
+      console.error("No feeds in me/watchlist.yaml (add feeds: [url] to companies).");
+      process.exit(2);
+    }
+    return out(await runSignals(w.companies, rules?.rules ?? [], Number(flag("days") ?? 45)));
+  }
+  if (cmd === "referrals") return referrals();
+  if (cmd === "gaps") {
+    const posts = postingsForGaps(Number(flag("days") ?? 30));
+    if (!posts.length) {
+      console.error("No postings yet: run /scout first.");
+      process.exit(2);
+    }
+    const cvPath = join2(meDir, "cv.yaml");
+    const r = skillGaps(posts, existsSync2(cvPath) ? readFileSync2(cvPath, "utf8") : "");
+    writeJson(statePath(`gaps-${today()}.json`), r);
+    return console.log(gapMarkdown(r, Number(flag("limit") ?? 25)));
+  }
+  if (cmd === "ats") {
+    const textPath = flag("text");
+    if (!textPath) {
+      console.error("usage: ats --text cv.txt [--pages N] [--posting posting.md] [--required 'a|b'] [--min-pages 1 --max-pages 2]");
+      process.exit(2);
+    }
+    const posting = flag("posting") ? readFileSync2(flag("posting"), "utf8") : null;
+    const req = posting ? extractRequirements(posting.split("\n").find((l) => l.trim())?.replace(/^#\s*/, "") ?? "", posting) : null;
+    const keywords = req ? [...req.mustHave, ...req.niceToHave] : [];
+    return out(checkTextLayer({
+      text: readFileSync2(textPath, "utf8"),
+      pages: flag("pages") ? Number(flag("pages")) : null,
+      expectedPages: { min: flag("min-pages") ? Number(flag("min-pages")) : void 0, max: flag("max-pages") ? Number(flag("max-pages")) : void 0 },
+      required: (flag("required") ?? "").split("|").map((s) => s.trim()).filter(Boolean),
+      keywords
+    }));
+  }
+  console.error("commands: run | board | guard | fetch | sponsor | mark | watch | signals | referrals | gaps | ats   (see the header of tools/scout/src/cli.ts)");
   process.exit(2);
-}
-function reason(e) {
-  const err = e;
-  return `${err.name && err.name !== "Error" ? err.name + ": " : ""}${err.message ?? String(e)}${err.cause?.code ? ` (${err.cause.code})` : ""}`.slice(0, 200);
 }
 main().catch((e) => {
   console.error(`scout: ${reason(e)}`);

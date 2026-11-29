@@ -1,0 +1,22 @@
+# Set by /setup and /tracker. Safe to edit.
+tracker:
+  backend: google-sheets     # google-sheets | csv
+  sheet_id: ""               # filled by /setup when it builds the sheet
+  sheet_url: ""
+  csv_path: me/state/applications.csv   # always kept; the record the sheet mirrors
+cv:
+  formats: [docx, pdf]       # any of docx, pdf, tex
+  template: modern           # modern | classic
+  page_limit: 2
+  letter: true               # write a cover letter when the posting accepts one
+schedule:
+  morning_shortlist: true    # daily /scout + /rank
+  watch: true                # /watch two or three times a day
+  weekly_inbox: true         # weekly /inbox + /followup + /signals + /digest
+  interviews:                # used by /schedule to propose times
+    time_zone: America/New_York
+    earliest: "09:30"
+    latest: "17:30"
+    avoid: []                # e.g. ["Mon 10:00-11:00"]
+    buffer_minutes: 15
+    max_per_day: 2

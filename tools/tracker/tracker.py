@@ -65,7 +65,10 @@ STATUS_NAMES = [s[0] for s in STATUSES]
 ACTIVE = {"Applied", "Recruiter screen", "Interviewing", "Offer"}
 RESPONDED = {"Recruiter screen", "Interviewing", "Offer", "Accepted", "Rejected"}
 
-DEFAULT_PATH = Path("me/state/applications.csv")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.paths import me_dir  # noqa: E402
+
+DEFAULT_PATH = me_dir() / "state" / "applications.csv"
 
 
 # ------------------------------------------------------------------ local record

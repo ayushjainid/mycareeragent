@@ -1,0 +1,13 @@
+{
+  "name": "mycareeragent",
+  "owner": { "name": "Ayush Jain", "url": "https://github.com/ayushjainid" },
+  "description": "My Career Agent: a Claude-native job-search agent.",
+  "plugins": [
+    {
+      "name": "career-agent",
+      "source": "./plugin/career-agent",
+      "description": "Find and rank roles, tailor CVs and letters, fill forms for you to submit, track applications, prep interviews, visas and offers.",
+      "category": "productivity"
+    }
+  ]
+}

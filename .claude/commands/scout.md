@@ -10,7 +10,10 @@ argument-hint: "[--days N] [--limit N]"
    `me/state/candidates-<date>.json`. A run reads ~80 boards plus freehire; expect one to five minutes.
 3. Report in a few lines:
    - candidates kept, and what was dropped and why (the `dropped` counts: seen before, country, title,
-     avoided company, remote, age, pay, gates, sponsorship);
+     avoided company, remote, age, pay, gates, sponsorship, and near-duplicates folded into one);
+   - reposts (`reposts` in the file): roles seen before that came back with a new posted date, or have
+     been listed for 60+ days. A repost of something the user skipped can be a second chance; a role
+     open for months may be stale or evergreen. One line each;
    - boards that refused or failed (from `log`), as one line; don't retry them;
    - the top ten by prescore as a short table: company, title, location, prescore, the `why` notes.
 4. Offer `/rank` for the shortlist. In a scheduled run, go straight on to `/rank`.
