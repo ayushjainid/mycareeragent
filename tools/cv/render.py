@@ -149,7 +149,7 @@ def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
             pp = doc.add_paragraph()
             pp.add_run(pr.get("name", "")).bold = True
             if pr.get("url"):
-                pp.add_run(f"   {pr['url'].replace('https://', '')}")
+                pp.add_run(f"   {pr['url'].split('//', 1)[-1]}")  # Word: full address, so ATS parsers and readers see it
             bullets(pr.get("bullets"))
     if cv.get("skills"):
         heading("Skills")
@@ -164,7 +164,10 @@ def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
             edp.add_run(f"{ed.get('degree', '')} — {ed.get('school', '')}").bold = True
             if span(ed):
                 edp.add_run(f"   {span(ed)}").italic = True
-    for key, title in (("certifications", "Certifications"), ("awards", "Awards")):
+            if ed.get("details"):
+                dp = doc.add_paragraph(" · ".join(str(d) for d in ed["details"]))
+                dp.paragraph_format.space_after = Pt(2)
+    for key, title in (("publications", "Research and Publications"), ("certifications", "Certifications"), ("awards", "Awards")):
         if cv.get(key):
             heading(title)
             bullets([c if isinstance(c, str) else c.get("name", "") for c in cv[key]])
@@ -179,7 +182,17 @@ def to_docx(cv: dict, out: Path, tpl: dict) -> Path:
 # ------------------------------------------------------------------ LaTeX
 
 TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
-               "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+               "{": r"\{", "}": r"\}", "~": r"$\sim$", "^": r"\textasciicircum{}",
+               # Typographic characters the T1/lmodern setup can't print directly
+               "·": r"\textperiodcentered{}", "’": "'", "‘": "`", "“": "``", "”": "''", "→": r"$\rightarrow$",
+               "•": r"\textbullet{}", "…": r"\ldots{}", "×": r"$\times$", "≥": r"$\geq$", "≤": r"$\leq$",
+               "\u00a0": "~"}
+
+
+def link_label(url: str) -> str:
+    """Short visible text for a project link: 'GitHub' for repos, else the bare domain."""
+    host = url.split("//", 1)[-1].split("/", 1)[0].removeprefix("www.")
+    return "GitHub" if host == "github.com" else (host if len(url) > 40 else url.split("//", 1)[-1])
 
 
 def esc(s) -> str:
@@ -232,7 +245,7 @@ def to_tex(cv: dict, out: Path, tpl: dict) -> Path:
     if cv.get("projects"):
         L.append(r"\section*{Projects}")
         for pr in cv["projects"]:
-            link = rf"\href{{{pr['url']}}}{{{esc(pr['url'].replace('https://', ''))}}}" if pr.get("url") else ""
+            link = rf"\href{{{pr['url']}}}{{{esc(link_label(pr['url']))}}}" if pr.get("url") else ""
             L.append(rf"\textbf{{{esc(pr.get('name'))}}} \hfill {link}\par\vspace{{-3pt}}{items(pr.get('bullets'))}")
     if cv.get("skills"):
         L.append(r"\section*{Skills}")
@@ -241,7 +254,9 @@ def to_tex(cv: dict, out: Path, tpl: dict) -> Path:
         L.append(r"\section*{Education}")
         for ed in cv["education"]:
             L.append(rf"\textbf{{{esc(ed.get('degree'))}}} --- {esc(ed.get('school'))} \hfill \textit{{{esc(span(ed))}}}\\")
-    for key, title in (("certifications", "Certifications"), ("awards", "Awards")):
+            if ed.get("details"):
+                L.append(esc(" · ".join(str(d) for d in ed["details"])) + r"\\[2pt]")
+    for key, title in (("publications", "Research and Publications"), ("certifications", "Certifications"), ("awards", "Awards")):
         if cv.get(key):
             L += [rf"\section*{{{title}}}", items([c if isinstance(c, str) else c.get("name", "") for c in cv[key]])]
     if cv.get("languages"):
