@@ -1,4 +1,4 @@
-# Career Agent
+# My Career Agent
 
 A job-search agent that runs inside Claude. It finds postings that fit you, scores them honestly,
 tailors your CV and cover letter (Word, PDF and LaTeX from one source), fills application forms for
