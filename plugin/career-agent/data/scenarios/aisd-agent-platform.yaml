@@ -1,0 +1,30 @@
+id: aisd-agent-platform
+title: "An agent platform that takes actions in customers' systems"
+domain: AI platform
+round: system-design
+minutes: 45
+brief: >-
+  Your company sells AI agents that handle customer-support tasks: look up orders, issue refunds,
+  change bookings. Each enterprise customer connects its own systems. Design the platform that runs
+  these agents safely for hundreds of customers.
+persona: >-
+  Interviewer playing a staff engineer who has been paged for an agent issuing a refund twice.
+hidden_facts:
+  - { fact: "Refunds over $500 need a human approval in most customers' policies.", reveal_when: "asked about policies, limits or approvals" }
+  - { fact: "Customer APIs are flaky: 2% of calls time out, and some aren't idempotent.", reveal_when: "asked about tool reliability, retries or idempotency" }
+  - { fact: "One customer's data must never be used in another customer's prompts or logs.", reveal_when: "asked about multi-tenancy, isolation or data handling" }
+  - { fact: "Customers want to replay a conversation and see every tool call the agent made.", reveal_when: "asked about debugging, tracing or audit" }
+pushback:
+  - "Why not let the model call the APIs directly?"
+  - "How do you ship a prompt change without breaking 300 customers?"
+good_signals:
+  - Tool layer with schemas, permissions per tenant, idempotency keys and timeouts
+  - Policy engine and human-in-the-loop for risky actions, outside the model
+  - Per-tenant isolation of data, secrets, logs and rate limits
+  - Tracing every step; offline evals and staged rollouts for prompt and model changes
+  - Clear failure behaviour: escalate to a human rather than guess
+red_flags:
+  - Trusts the model to follow refund limits written in the prompt
+  - Retries non-idempotent calls blindly
+  - No plan for regressions across customers
+rubric: [requirements, architecture, safety, reliability, evaluation, tradeoffs]

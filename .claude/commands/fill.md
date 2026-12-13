@@ -23,7 +23,9 @@ Uses Claude in Chrome. Read the `chrome-browser` skill (if listed) and
 4. Fill page by page:
    - Identity and experience fields from the sheet.
    - Sensitive fields only with the sheet's bank-sourced answers, matched to the form's exact options.
-   - Free text: the approved drafts only.
+   - Free text: the approved drafts only; for a question the sheet doesn't cover, look in the answers
+     library (`python3 tools/insights/answers_lib.py find "<question>"`), adapt the closest answer, and
+     ask the user to approve it before filling (then `answers_lib.py used <id> --key <key>`).
    - Uploads: the approved `cv.pdf` / `cover-letter.pdf` (or `.docx` if the form asks for Word).
    - A question the sheet doesn't cover → leave it, note it.
    - Read each page back after filling; fix mismatches.

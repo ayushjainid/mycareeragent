@@ -54,6 +54,18 @@ def wilson(k: int, n: int) -> tuple[float, float]:
     return (round(max(0, c - h), 2), round(min(1, c + h), 2))
 
 
+def prob_best(arms: dict, best: str, draws: int = 20000) -> float:
+    """P(best arm's reply rate > every other arm's), Beta(1+replies, 1+misses) posteriors, fixed seed."""
+    import random
+    rng = random.Random(7)
+    names = [x for x in arms if not x.startswith("_")]
+    wins = 0
+    for _ in range(draws):
+        sample = {x: rng.betavariate(1 + arms[x]["replies"], 1 + arms[x]["n"] - arms[x]["replies"]) for x in names}
+        wins += all(sample[best] > sample[x] for x in names if x != best)
+    return round(wins / draws, 3)
+
+
 def compare(me: Path, minimum: int = 20) -> dict:
     rows = {r["Key"]: r for r in tracker.read(me / "state" / "applications.csv")}
     data = []
@@ -79,8 +91,16 @@ def compare(me: Path, minimum: int = 20) -> dict:
         arms = list(out[k].values())
         enough = len(arms) >= 2 and all(a["n"] >= minimum for a in arms)
         overlap = enough and max(a["reply_95"][0] for a in arms) <= min(a["reply_95"][1] for a in arms)
-        out[k]["_verdict"] = ("not enough data yet" if not enough else "no clear difference" if overlap else
-                              f"'{max(out[k], key=lambda x: out[k][x]['reply_rate'] if not x.startswith('_') else -1)}' does better")
+        names = [x for x in out[k] if not x.startswith("_")]
+        best = max(names, key=lambda x: out[k][x]["reply_rate"]) if names else None
+        if enough:
+            out[k]["_verdict"] = "no clear difference" if overlap else f"'{best}' does better"
+        else:
+            # An early, clearly labelled read: chance the best-looking option really has the higher reply rate.
+            p = prob_best(out[k], best) if best and len(names) >= 2 and all(out[k][x]["n"] >= 5 for x in names) else None
+            out[k]["_p_best"] = p
+            out[k]["_verdict"] = (f"early read: leaning '{best}' ({p:.0%} likely better; small sample, keep testing)" if p is not None and p >= 0.8
+                                  else "not enough data yet")
     return {"applications": len(data), "minimum_per_arm": minimum, "tags": out}
 
 

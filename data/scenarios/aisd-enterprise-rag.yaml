@@ -1,0 +1,34 @@
+id: aisd-enterprise-rag
+title: "Design question answering over 40 million internal documents"
+domain: enterprise AI / search
+round: system-design
+minutes: 45
+brief: >-
+  A global bank wants employees to ask questions over its internal documents: policies, product
+  manuals, past client memos. About 40 million documents across SharePoint, Confluence and a document
+  store. Design the system end to end.
+persona: >-
+  Interviewer playing the bank's head of platform engineering. Practical, security-minded, asks "how
+  would you know it works?" often.
+hidden_facts:
+  - { fact: "Documents carry access controls; a teller must never see a memo only the M&A team can read.", reveal_when: "asked about permissions, security or who can see what" }
+  - { fact: "About 30% of documents are scanned PDFs, some with tables.", reveal_when: "asked about document formats or ingestion" }
+  - { fact: "Policies change monthly and old versions must not be cited as current.", reveal_when: "asked about freshness, versioning or updates" }
+  - { fact: "Peak load is about 2,000 questions a minute during business hours; answers under 5 seconds.", reveal_when: "asked about scale, latency or traffic" }
+  - { fact: "Regulators may ask why a given answer was produced, months later.", reveal_when: "asked about audit, logging or compliance" }
+pushback:
+  - "Why not just put everything in a long-context model?"
+  - "How do you stop it making up a policy that doesn't exist?"
+  - "Your index rebuild takes a day; a policy changed an hour ago. Now what?"
+good_signals:
+  - Clarifies users, permissions, freshness and scale before drawing boxes
+  - Enforces document-level access control at retrieval time, not after generation
+  - Ingestion pipeline with parsing, chunking, versioning and incremental updates
+  - Hybrid retrieval, reranking, citations, and answering "I don't know" when retrieval is weak
+  - An evaluation plan: a labelled question set, retrieval and answer metrics, regression gates
+  - Audit trail of retrieved chunks, model version and prompt for every answer
+red_flags:
+  - Filters permissions after generation (data can leak into the answer)
+  - No way to measure answer quality before launch
+  - Ignores stale or superseded documents
+rubric: [requirements, architecture, retrieval-quality, security, evaluation, tradeoffs]

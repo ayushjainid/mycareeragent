@@ -1,0 +1,8 @@
+# EB-2 NIW evidence (/niw). Private. Planning help, not legal advice.
+endeavor: ""          # what you'll do in the US, for whom beyond one employer, and why it matters nationally
+publications:         # DOIs are used to track citations (niw.py citations --fetch)
+  - { title: "", doi: "" }
+letters:              # recommenders; relation: independent (hasn't worked with you) | dependent
+  - { id: "", name: "", relation: independent, status: idea, asked_on: "" }
+exhibits:             # prong: 1 (merit, national importance) | 2 (well positioned) | 3 (on balance)
+  - { id: example, title: "Proposed endeavor statement", prong: [1], kind: plan, status: idea, url: "", notes: "" }

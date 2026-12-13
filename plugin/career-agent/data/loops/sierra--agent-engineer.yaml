@@ -1,0 +1,37 @@
+company: Sierra
+role_family: agent engineer (engineering)
+as_of: 2026-12-13
+confidence: mixed
+sources:
+  - { title: "Sierra: The AI-native interview (22 Apr 2026)", url: "https://sierra.ai/de/blog/the-ai-native-interview", kind: official }
+  - { title: "Exponent: Sierra agent engineer interview guide", url: "https://www.tryexponent.com/guides/sierra-agent-engineer-interview", kind: reported }
+stages:
+  - name: Recruiter screen
+    format: call, about 30 min
+    who: recruiter
+    grades: [motivation, interest in agents]
+    prep: "Why agents, why Sierra; your shipped LLM work."
+  - name: Systems design interview
+    format: replaces the old phone coding screen
+    who: engineer
+    grades: [system design]
+    prep: "/mock system-design with the AI system design scenarios (agent platform)."
+  - name: AI-native onsite — plan
+    format: collaborative session on a product idea from your area
+    who: two interviewers
+    grades: [product thinking]
+    prep: "Bring two or three agent ideas from domains you know (retail, ads)."
+  - name: AI-native onsite — build
+    format: 2 hours alone, any AI tools and frameworks
+    who: candidate
+    grades: [independence, judgement about scope]
+    prep: "Practise building a small agent end to end in 2 hours with your usual tools."
+  - name: AI-native onsite — review
+    format: presentation and code review
+    who: two interviewers
+    grades: [product flows, data model, abstractions, extensibility, path to production, how you used AI]
+    prep: "Explain trade-offs and what you'd do next; be candid about AI use."
+notes: >-
+  Sierra says scoring criteria are shared with candidates in advance and interviews run in pairs. A
+  debugging interview (draft PR in a mid-sized codebase, with coding agents) was being tested as of
+  April 2026. Recruiter screen details come from candidate reports.

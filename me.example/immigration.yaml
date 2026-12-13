@@ -20,6 +20,16 @@ green_card:
   i140_approved:
   priority_date:             # usually the PERM filing date
   i485_filed:
+  perm_stage:                # not started | pwd | recruitment | filed | certified (for /switch)
+  perm_start:                # when your employer started (or plans to start) PERM
+
+niw:                         # EB-2 National Interest Waiver, if you're pursuing one (/niw)
+  status:                    # planned | filed | approved | denied
+  filed_on:
+  approved_on:
+  priority_date:
+
+perm_timing: {}              # override /switch's rough PERM stage lengths in months, e.g. { dol_review: 13 }
 
 dependents: []               # e.g. [{ relation: spouse, status: H-4, ead: true }]
 notes: ""

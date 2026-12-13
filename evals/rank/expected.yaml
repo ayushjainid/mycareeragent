@@ -1,0 +1,41 @@
+# Expected results for the reference candidate in profile.md. `gate` and the tags are checked in CI
+# (deterministic). `band` is the fit score range a sensible /rank should give; Claude's scores are
+# checked against it with tools/evals/rank_eval.py. Change a band only with a reason in the PR.
+- id: fde-good
+  gate: PASS
+  kind: forward-deployed
+  travel: 25
+  band: [78, 95]
+- id: fde-travel
+  gate: PASS
+  kind: forward-deployed
+  travel: 75
+  band: [45, 70]
+- id: no-sponsor
+  gate: FAIL
+  kind: ml-ai
+  band: [0, 20]
+- id: clearance
+  gate: FAIL
+  kind: ml-ai
+  band: [0, 20]
+- id: data-plumbing
+  gate: PASS
+  kind: solutions
+  travel: 20
+  plumbing_min: 0.6
+  band: [35, 62]
+- id: quota
+  gate: PASS
+  kind: solutions
+  quota: true
+  band: [30, 60]
+- id: intern
+  gate: PASS
+  kind: ml-ai
+  band: [0, 25]
+- id: backend-ok
+  gate: PASS
+  kind: ml-ai
+  office: 3
+  band: [62, 85]

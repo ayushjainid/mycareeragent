@@ -28,3 +28,5 @@ argument-hint: "<company or key> [round: screen | technical | system design | be
 5. The night before: `/dayof <key> <round>` for a one-page packet.
 6. After the interview: `/debrief <company> <round>` (questions asked, gaps, thank-you drafts) and
    `/outcome`. Scheduling requests: `/schedule`.
+
+Named interviewers: `/interviewers <key> "Name, role"` adds their public work to the day-of sheet.

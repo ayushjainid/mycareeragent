@@ -99,6 +99,34 @@ def build(me: Path, today: date) -> dict:
         published = [p for p in fp.get("posts") or [] if p.get("status") == "published" and (_d(p.get("date")) or date.min) >= last_week]
         if len(published) < goals["posts"]:
             items.append({"when": week_end.isoformat(), "priority": 5, "do": "Publish one post: pick the readiest item in the pipeline", "kind": "footprint", "hint": "/footprint"})
+    try:
+        sys.path.insert(0, str(ROOT / "tools" / "comp"))
+        import deadlines as dl_mod
+        for x in dl_mod.deadlines(me, today):
+            if x["days_left"] <= 7:
+                items.append({"when": x["deadline"], "priority": 0 if x["days_left"] <= 3 else 1, "do": f"{x['company']} — offer deadline {x['deadline']} ({x['days_left']} days)",
+                              "kind": "offer", "hint": "/offer, /switch, /negotiate"})
+    except Exception:  # noqa: BLE001
+        pass
+    rw = me / "state" / "replywatch-latest.json"
+    if rw.exists():
+        for w in (json.loads(rw.read_text()).get("waiting") or [])[:5]:
+            items.append({"when": today.isoformat(), "priority": 0 if w.get("priority") == "high" else 1, "do": f"Reply to {w['from']}: {w.get('subject') or ''} ({w['hours_waiting']}h)",
+                          "kind": "reply", "hint": "/replies"})
+    try:
+        import references as refs_mod
+        for x in refs_mod.due(me, today):
+            if x["ref"]:
+                items.append({"when": today.isoformat(), "priority": 2, "do": f"Brief {x['name']} for {x['company']} ({x['status']})", "kind": "references", "hint": "/references"})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import events as ev_mod
+        for e in ev_mod.upcoming(me, 7, today)[:2]:
+            if e.get("status") != "skip":
+                items.append({"when": e["date"], "priority": 4, "do": f"Event: {e['title']} ({e['date']})", "kind": "networking", "hint": "/events"})
+    except Exception:  # noqa: BLE001
+        pass
     items.sort(key=lambda x: (x["priority"], x["when"]))
     return {"week_of": today.isoformat(), "goals": goals, "last_7_days": {"applications": sent, "mocks": len(mocks), "practice": len(practice), "referral_asks": asked_week}, "items": items}
 
@@ -109,8 +137,67 @@ def markdown(p: dict) -> str:
     out = [f"**Week of {p['week_of']}** · last 7 days: {l7['applications']}/{g['applications']} applications, {l7['mocks']}/{g['mocks']} mocks, "
            f"{l7['practice']}/{g['practice']} practice, {l7['referral_asks']}/{g['referral_asks']} referral asks", ""]
     for i, x in enumerate(p["items"][:15], 1):
-        out.append(f"{i}. {x['do']}  _({x['hint']}{(', overdue since ' if x['when'] < p['week_of'] else ', by ') + x['when'] if x['kind'] in ('follow-up', 'interview', 'offer') else ''})_")
+        out.append(f"{i}. {x['do']}  _({x['hint']}{(', overdue since ' if x['when'] < p['week_of'] else ', by ') + x['when'] if x['kind'] in ('follow-up', 'interview') else ''})_")
     return "\n".join(out)
+
+
+def snapshot(me: Path, p: dict) -> Path:
+    """Keep the week's plan so next week's retro can compare plan with what happened."""
+    d = me / "state" / "plans"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{p['week_of']}.json"
+    out.write_text(json.dumps(p, indent=1))
+    return out
+
+
+def retro(me: Path, today: date) -> dict:
+    """Last week: planned vs done, what slipped, and whether the weekly goals fit."""
+    plans = sorted((me / "state" / "plans").glob("*.json")) if (me / "state" / "plans").exists() else []
+    prev = [x for x in plans if _d(x.stem) and _d(x.stem) <= today - timedelta(days=6)]
+    if not prev:
+        return {"note": "No plan from last week to compare with yet: /plan saves one each time it runs."}
+    last = json.loads(prev[-1].read_text())
+    start = _d(last["week_of"])
+    end = start + timedelta(days=7)
+    events = tracker.read_events(me / "state" / "applications.csv")
+    in_week = [e for e in events if start <= (_d(e["date"]) or date.min) < end]
+    touched = {e["key"] for e in in_week}
+    rows = {r["Key"]: r for r in tracker.read(me / "state" / "applications.csv")}
+    done = {"applications": sum(1 for e in in_week if e["to"] == "Applied"),
+            "mocks": sum(1 for m in _csv(me / "interviews" / "mocks.csv") if start <= (_d(m.get("date")) or date.min) < end),
+            "practice": sum(1 for x in _csv(me / "interviews" / "practice.csv") if start <= (_d(x.get("date")) or date.min) < end),
+            "referral_asks": sum(1 for x in asks_mod.load(me / "network" / "asks.csv") if start <= (_d(x["date"]) or date.min) < end)}
+    goals = last["goals"]
+    slipped = []
+    for it in last["items"]:
+        if it["kind"] == "apply" and it["do"].startswith("Apply: "):
+            company = it["do"][7:].split(" — ")[0]
+            if not any(rows.get(k, {}).get("Company") == company and rows[k].get("Applied on") for k in rows):
+                slipped.append(it["do"])
+        elif it["kind"] in ("follow-up", "interview", "offer"):
+            company = it["do"].split(" — ")[0]
+            if not any(rows.get(k, {}).get("Company") == company for k in touched):
+                slipped.append(it["do"])
+    suggest = {}
+    for k, g in goals.items():
+        if k in done and g:
+            if done[k] >= g * 1.5:
+                suggest[k] = g + max(1, round(g * 0.25))
+            elif done[k] <= g * 0.4:
+                suggest[k] = max(1, round(g * 0.75))
+    return {"week_of": last["week_of"], "goals": goals, "done": done, "slipped": slipped[:10], "suggest_goals": suggest}
+
+
+def retro_markdown(r: dict) -> str:
+    if "note" in r:
+        return r["note"]
+    lines = [f"**Week of {r['week_of']}**: " + ", ".join(f"{k.replace('_', ' ')} {r['done'][k]}/{r['goals'].get(k, '?')}" for k in r["done"])]
+    if r["slipped"]:
+        lines.append("Slipped: " + "; ".join(r["slipped"]))
+    if r["suggest_goals"]:
+        lines.append("Goal check: " + ", ".join(f"{k.replace('_', ' ')} {r['goals'][k]} → {v}" for k, v in r["suggest_goals"].items())
+                     + " (change in me/config.yaml → goals if that fits)")
+    return "\n".join(lines)
 
 
 def main(argv=None) -> int:
@@ -118,8 +205,15 @@ def main(argv=None) -> int:
     ap.add_argument("--me", type=Path, default=me_dir())
     ap.add_argument("--today")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--retro", action="store_true", help="last week's plan vs what happened, and a goal check")
     a = ap.parse_args(argv)
-    p = build(a.me, _d(a.today) or date.today())
+    today = _d(a.today) or date.today()
+    if a.retro:
+        r = retro(a.me, today)
+        print(json.dumps(r, indent=1) if a.json else retro_markdown(r))
+        return 0
+    p = build(a.me, today)
+    snapshot(a.me, p)
     print(json.dumps(p, indent=1) if a.json else markdown(p))
     return 0
 

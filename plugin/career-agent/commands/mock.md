@@ -22,3 +22,14 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/career-agent/interviews.md` → "Running a 
 4. Show `python3 ${CLAUDE_PLUGIN_ROOT}/tools/insights/mocks.py trend --type <type>`: rounds, last-3 average, change since the
    first three, the weakest dimensions, and whether they look ready (3+ rounds averaging 3.0+).
 5. Suggest the next mock: the weakest dimension, in a new question.
+
+## Voice mocks and delivery
+
+Run any round in voice mode for delivery practice. Afterwards, save the transcript (the voice-mode
+transcript, or any recording's) and run `python3 ${CLAUDE_PLUGIN_ROOT}/tools/practice/delivery.py transcript.txt [--speaker <your label>]`:
+pace, filler words, hedging, answer length, "I" vs "we", and how early the result comes. Give the top
+two fixes, and log them in the mock notes. Pitches have their own drill: `/pitch`.
+
+System design rounds for AI roles use the scripted scenarios too:
+`python3 ${CLAUDE_PLUGIN_ROOT}/tools/practice/scenarios.py next --round system-design` (enterprise RAG, agent platform, eval
+pipeline, cost and latency). Questions that keep coming up in real interviews: `/questions drill`.

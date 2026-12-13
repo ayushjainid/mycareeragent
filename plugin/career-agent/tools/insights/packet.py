@@ -7,6 +7,7 @@ Pulls from what already exists, and says what's missing:
   me/applications/<key>/posting.md            role, must-haves
   me/applications/<key>/interview-*.md        the prep pack (/interview)
   me/research/<company-slug>.md               the research brief (/research)
+  me/applications/<key>/interviewers.md       public work of the people you'll meet (/interviewers)
   me/research/loops/ or data/loops/           what this round grades (/loop)
   me/stories.yaml                             the three stories that fit this round
 Writes me/applications/<key>/dayof-<round>.md and prints it.
@@ -114,6 +115,12 @@ def build(key: str, round_name: str, when: str | None, who: str | None, me: Path
     gaps = section(prep, "gap", limit=3)
     if gaps:
         out += ["**If they probe a gap:**", *[f"- {g}" for g in gaps], ""]
+    iv_p = me / "applications" / key / "interviewers.md"
+    iv = section(iv_p.read_text(), "connection", "link", "talk", "mention", limit=3) if iv_p.exists() else []
+    if iv:
+        out += ["**Your interviewers (public work):**", *[f"- {x}" for x in iv], ""]
+    elif who and not iv_p.exists():
+        missing.append(f"interviewer notes (/interviewers {key})")
     asks = section(prep, "questions to ask", "ask them", limit=4)
     if asks:
         out += ["**Ask them:**", *[f"- {q}" for q in asks], ""]

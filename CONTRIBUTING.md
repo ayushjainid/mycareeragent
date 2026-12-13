@@ -11,6 +11,9 @@ The most useful contributions are shared data that makes the agent better for ev
 | Mock scenarios | `data/scenarios/<id>.yaml` | `python tools/practice/scenarios.py validate`; hidden facts each with a `reveal_when`, a rubric from interviews.md |
 | Behavioral questions | `data/questions/behavioral.yaml` | tags must be listed competencies; the interviewer's words, no company NDA content |
 | Interview-loop maps | `data/loops/<company>.yaml` | `python tools/insights/loops.py validate`; every map needs https sources, an `as_of` date and a confidence; nothing from your own NDA'd interviews |
+| Ranking eval cases | `evals/rank/` | a posting, expected gate and tags (checked in CI), and a score band with a one-line reason |
+| Company aliases | `data/sponsors/aliases.csv` | the legal name as it appears in the government data, so sponsor lookups don't mix companies |
+| Layoff notices | `data/stability/warn.csv` | from an official state WARN source, with its link |
 | Readers for more job systems | `tools/scout/src/ats/` | unit tests with recorded fixtures; must honour robots.txt and back off on 429/403 |
 
 Inside the agent, `/contribute` does the boards, country and signals flows for you and opens the PR

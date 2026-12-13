@@ -13,3 +13,6 @@ argument-hint: "[publish]"
    otherwise publish the HTML page). It's private until they share it; it contains their pipeline, so
    say so before they share.
 3. Rerun after `/tracker sync` to refresh; republish to the same artifact rather than making a new one.
+
+A published copy stays private until the user shares it; it contains their pipeline. Republish to the same
+artifact after each refresh (keep its address in `me/config.yaml` → `dashboard_url`).

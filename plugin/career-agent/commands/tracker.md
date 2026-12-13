@@ -19,3 +19,7 @@ Rules and sheet layout: `${CLAUDE_PLUGIN_ROOT}/skills/career-agent/tracker.md`.
 
 When the Google Sheets connector isn't available, do the local update and say the sheet will catch up
 on the next `/tracker sync`.
+
+- **recheck**: `node ${CLAUDE_PLUGIN_ROOT}/tools/scout/dist/scout.mjs recheck` (`/recheck`) finds tracked postings that closed or
+  were reposted.
+- Every change to `me/` should end with `python3 ${CLAUDE_PLUGIN_ROOT}/tools/common/mesync.py save` when me/ has a private repo (`/sync`).

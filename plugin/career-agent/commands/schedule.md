@@ -19,3 +19,7 @@ zone come from `me/config.yaml` → `schedule.interviews` (ask once and save:
    user's time zone, a phone number only if the request asked for it. Never send.
 4. When the user confirms a time is booked: tracker Next action = the round and its date
    (tracker.md), and offer `/interview <company> <round>` prep.
+5. Calendar: `python3 ${CLAUDE_PLUGIN_ROOT}/tools/insights/calendar_plan.py <key> --round <round> --start <local datetime> --minutes <n>`
+   gives three events (the interview, a prep block the evening before with the `/dayof` sheet, and a
+   notes-and-thank-yous block after). Ask once, then create them with Google Calendar; never move
+   or delete existing events. Prep time: `me/config.yaml` → `schedule.prep`.

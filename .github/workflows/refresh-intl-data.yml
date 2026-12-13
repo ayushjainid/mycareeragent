@@ -1,0 +1,50 @@
+# Refreshes the UK, Canada and Ireland rows of data/sponsors/sponsors.csv from the governments' files.
+# Their download links change with each release, so paste the current file URLs when you run it:
+#   GB: gov.uk "Register of licensed sponsors: workers" (CSV)
+#   CA: open.canada.ca "Positive LMIA employers list" (CSV)
+#   IE: enterprise.gov.ie "Employment permits issued to companies" (XLSX)
+name: refresh intl sponsor data
+on:
+  workflow_dispatch:
+    inputs:
+      uk_url: { description: "UK register CSV URL (blank to skip)", required: false }
+      ca_url: { description: "Canada positive LMIA CSV URL (blank to skip)", required: false }
+      ie_url: { description: "Ireland permits XLSX URL (blank to skip)", required: false }
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pyyaml openpyxl
+      - name: Download and build
+        env:
+          UK: ${{ github.event.inputs.uk_url }}
+          CA: ${{ github.event.inputs.ca_url }}
+          IE: ${{ github.event.inputs.ie_url }}
+        run: |
+          set -eu
+          args=""
+          mkdir -p /tmp/src
+          for c in UK CA IE; do
+            url="${!c}"
+            [ -z "$url" ] && continue
+            case "$url" in https://*) ;; *) echo "$c: https only"; exit 1 ;; esac
+            ext="${url##*.}"; ext="${ext%%\?*}"
+            curl -fsSL --retry 2 -A "my-career-agent data refresh (https://github.com/${{ github.repository }})" -o "/tmp/src/$c.$ext" "$url"
+            args="$args --$(echo $c | tr A-Z a-z) /tmp/src/$c.$ext"
+          done
+          [ -n "$args" ] || { echo "no URLs given"; exit 1; }
+          python tools/sponsors/build_intl.py $args
+          python tools/plugin/build.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/sponsors plugin/career-agent
+          git diff --cached --quiet && { echo "no changes"; exit 0; }
+          git commit -m "Refresh UK/CA/IE sponsor data"
+          git push

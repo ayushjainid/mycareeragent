@@ -14,3 +14,13 @@ argument-hint: "[--today YYYY-MM-DD]"
 3. Add one sentence on last week against the goals, honest but brief.
 4. If the user wants it on a calendar and Google Calendar is connected, offer to block time for
    applications and mocks (ask first; never move existing events).
+
+## Retro
+
+`python3 ${CLAUDE_PLUGIN_ROOT}/tools/insights/plan.py --retro` compares last week's saved plan with what happened (applications,
+mocks, practice, referral asks, follow-ups) and suggests goal changes when the user is well over or under.
+Run it at the start of each week, before the new plan; say what slipped in one line, without judgement,
+and ask before changing `goals` in me/config.yaml.
+
+The plan also pulls in offer deadlines (`/deadlines`), replies waiting (`/replies`), reference briefs
+(`/references`) and events this week (`/events`).

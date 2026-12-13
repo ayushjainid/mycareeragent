@@ -92,3 +92,19 @@ Ask: Google Sheets (recommended) or a local CSV only.
 Run `node ${CLAUDE_PLUGIN_ROOT}/tools/scout/dist/scout.mjs run --limit 20` as a first scout. Summarise in three lines: what's
 in `me/`, where the tracker is, and how many candidates the first scout found ("run /rank to score
 them").
+
+## Keep me/ safe, and switch it on
+
+- **Private home for me/** (`/sync`): ask the user to create an empty **private** GitHub repo (e.g.
+  `mycareeragent-me`), then `python3 ${CLAUDE_PLUGIN_ROOT}/tools/common/mesync.py init --remote <its URL>` and copy
+  `templates/me-repo/` (README, .gitignore, `.github/workflows/scout.yml`) into `me/`. If they'd rather not
+  use GitHub, offer a Drive backup (`mesync.py pack`, then upload). Without one of these, me/ lives only
+  where this session runs.
+- **Where the job finder runs**: Claude's cloud sessions may not be allowed to reach job boards. The
+  private repo's GitHub Actions workflow reads them on a schedule; or the user can allow the board hosts
+  in claude.ai Settings > Capabilities; or run sessions on their own computer.
+- **Base CVs**: offer `/bases` for the two or three role families they target.
+- **Re-score**: after a new resume, run `/rescore` so recent roles are judged on the new CV.
+- **Scheduled tasks** (ask first): morning `/brief`; daily `/rank` of what the scout run found;
+  `/fastlane` and `/replies` a few times a day; weekly `/plan --retro`, `/recheck`, `/coverage`.
+- **Try first**: `/demo` runs everything on a made-up person.

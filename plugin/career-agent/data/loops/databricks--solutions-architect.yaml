@@ -1,0 +1,46 @@
+company: Databricks
+role_family: solutions architect (field engineering)
+as_of: 2026-12-13
+confidence: official
+sources:
+  - { title: "Databricks field engineering interview prep (April 2025)", url: "https://www.databricks.com/sites/default/files/2025-04/field-engineering-careers-site-interview-prep-april-2025-002.pdf", kind: official }
+  - { title: "Databricks interview prep", url: "https://www.databricks.com/company/careers/interview-prep", kind: official }
+stages:
+  - name: Recruiter screen
+    format: video, 30 min
+    who: recruiter
+    grades: [motivation, logistics]
+    prep: "Pitch, visa and timing questions."
+  - name: Hiring manager interview
+    format: video, 60 min
+    who: hiring manager
+    grades: [background, motivation, Databricks offerings, deal examples, data and AI knowledge]
+    prep: "Two customer wins and one loss with numbers; know the Databricks platform."
+  - name: Technical screen
+    format: video, 60 min
+    who: solutions architect
+    grades: [data storage (warehouses, lakes), pipelines, scaling and productionising, cloud architecture, working with customers]
+    prep: "Lakehouse concepts, pipeline design trade-offs, a customer architecture you built."
+  - name: Coding assignment
+    format: assignment
+    who: engineers
+    grades: [problem-solving, feature implementation, DataFrame operations in Python or Scala]
+    prep: "PySpark/pandas DataFrame practice."
+  - name: Full panel
+    format: 2-3 interviews, 60 min each
+    who: panel
+    grades: [not detailed in the guide]
+    prep: "Ask the recruiter for the panel's focus areas."
+  - name: Presentation
+    format: 60 min role-play
+    who: panel acting as a customer
+    grades: [discovery, presenting, articulating Databricks' value]
+    prep: "Run /mock customer-scenario; ask questions before pitching."
+  - name: References
+    format: reference checks
+    who: hiring team
+    grades: [overall]
+    prep: "Brief references (/references)."
+notes: >-
+  An optional field engineering leadership conversation may be added. Databricks' FDE loop isn't in this
+  guide; candidate reports describe a Palantir-style loop with decomposition (unverified).

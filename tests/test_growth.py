@@ -246,7 +246,12 @@ def test_mock_run_end_to_end(me, tmp_path):
     prefs["min_sponsor_filings"] = 0
     (me / "preferences.yaml").write_text(yaml.safe_dump(prefs))
     a = json.loads(run(*scout, "alerts", str(alerts), "--fixtures", fx))
-    assert a["jobs"] == 1 and a["matchedToEmployer"] == 1
+    # The scout run already offered Acme AI's role (unknown sponsors are kept, flagged), so the alert is a repeat.
+    assert a["jobs"] == 1 and a["dropped"]["seen"] == 1
+    acme = next(c for c in cands if c["company"] == "Acme AI")
+    assert acme["sponsorMatched"] is False and any("no sponsor record" in w for w in acme["why"])
+    sneaky = [c for c in cands if c["company"] == "Sneaky Inc"]
+    assert all(c.get("integrity") for c in sneaky)
 
     for cmd in (["tools/insights/plan.py", "--today", "2026-11-29"], ["tools/insights/timing.py", "--today", "2026-11-29", "plan"],
                 ["tools/insights/report.py"], ["tools/insights/dashboard.py", "--today", "2026-11-29"], ["tools/insights/rejections.py", "review"],

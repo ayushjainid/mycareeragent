@@ -53,6 +53,7 @@ PERM_COLUMNS = {
     "received_date": ["RECEIVED_DATE"],
     "employer_name": ["EMP_BUSINESS_NAME", "EMPLOYER_NAME", "EMPLOYER_BUSINESS_NAME"],
     "soc_code": ["PWD_SOC_CODE", "PW_SOC_CODE", "SOC_CODE", "JOB_OPP_SOC_CODE"],
+    "job_title": ["JOB_TITLE", "JOB_INFO_JOB_TITLE", "JOB_OPP_TITLE", "PWD_JOB_TITLE", "PW_JOB_TITLE"],
 }
 PERM_REQUIRED = {"case_status", "employer_name"}
 
@@ -177,6 +178,30 @@ def summarise_perm(df) -> list[dict]:
     return rows
 
 
+def role_kind(title: str, _cache: list = []) -> str:
+    """The kind of role (data/title_families.json, shared with the job finder): forward-deployed, solutions, ml-ai, ..."""
+    import json
+    import re
+    if not _cache:
+        spec = json.loads((Path(__file__).resolve().parents[2] / "data" / "title_families.json").read_text())
+        _cache.extend((n, re.compile(rx, re.I)) for n, rx in spec["families"])
+    for n, rx in _cache:
+        if rx.search(title or ""):
+            return n
+    return "other"
+
+
+def summarise_perm_family(df) -> list[dict]:
+    """PERM cases per employer per kind of role, so 'sponsors green cards' can mean 'for roles like this one'."""
+    if "job_title" not in df.columns or df["job_title"].notna().sum() == 0:
+        return []
+    df = df.assign(family=df["job_title"].fillna("").astype(str).map(role_kind))
+    rows = []
+    for (norm, fam), g in df.groupby(["employer_norm", "family"], sort=True):
+        rows.append({"employer_norm": norm, "family": fam, "cases": len(g), "certified": int(g["status"].str.startswith("CERTIFIED").sum())})
+    return rows
+
+
 def summarise_wages(df) -> list[dict]:
     import pandas as pd
     df = df[(df["visa_class"].fillna("").str.upper().str.strip() == "H-1B") & df["status"].str.startswith("CERTIFIED")].copy()
@@ -246,6 +271,12 @@ def main(argv=None) -> int:
         perm = summarise_perm(df)
         write(a.out / "us_perm.csv", perm)
         print(f"PERM ({', '.join(p.name for p in a.perm)}): {len(df)} cases -> {len(perm)} employers")
+        fam = summarise_perm_family(df)
+        if fam:
+            write(a.out / "us_perm_family.csv", fam)
+            print(f"  by kind of role: {len(fam)} employer-kind rows")
+        else:
+            print("  by kind of role: skipped (no job-title column in this layout)")
     return 0
 
 

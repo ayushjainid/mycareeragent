@@ -1,0 +1,28 @@
+company: Anthropic
+role_family: engineering (including applied AI / forward deployed)
+as_of: 2026-12-13
+confidence: reported
+sources:
+  - { title: "Anthropic: guidance on candidates' AI usage", url: "https://www.anthropic.com/candidate-ai-guidance", kind: official }
+  - { title: "interviewing.io: Anthropic interview process", url: "https://interviewing.io/anthropic-interview-questions", kind: reported }
+  - { title: "Exponent: Anthropic software engineer interview guide", url: "https://www.tryexponent.com/guides/anthropic-software-engineer-interview", kind: reported }
+stages:
+  - name: Recruiter call
+    format: call, about 30 min
+    who: recruiter
+    grades: [background, motivation]
+    prep: "Why Anthropic; what you've shipped with LLMs."
+  - name: Coding challenge
+    format: 60-90 min, often asynchronous; reportedly sometimes skipped for referrals
+    who: engineers
+    grades: [practical coding]
+    prep: "Practical, multi-part coding problems (/practice)."
+  - name: Onsite
+    format: about 4-5 hours
+    who: team members
+    grades: [coding, system design, values and culture]
+    prep: "System design, behavioural stories about judgement and safety trade-offs."
+notes: >-
+  Anthropic's official candidate guidance covers when AI tools may be used (preparation yes; assessments
+  and live interviews are meant to show your own thinking). Stage details are candidate reports and vary
+  by team; candidates report culture and values rounds weigh heavily.

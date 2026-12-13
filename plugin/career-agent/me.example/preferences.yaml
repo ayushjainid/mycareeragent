@@ -19,6 +19,11 @@ pay:
 
 needs_sponsorship: true     # true hides roles whose posting excludes visa holders
 min_sponsor_filings: 1      # US: employer must have filed at least this many H-1B petitions (0 to disable)
+max_travel: 40              # % travel you'll accept; more is a penalty and a note in /rank
+max_office_days: 5          # office days a week you'll accept
+avoid_quota: true           # roles that carry a sales quota rank lower
+avoid_data_plumbing: false  # roles that are mostly ETL / migrations rank lower
+drop_unknown_sponsors: false   # true drops companies with no sponsor record under any name (default keeps and flags them)
 green_card: normal          # important | normal | off: how much an employer's PERM (green card) record moves the ranking
 
 companies:

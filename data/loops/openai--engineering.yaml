@@ -1,0 +1,37 @@
+company: OpenAI
+role_family: engineering (including forward deployed engineer)
+as_of: 2026-12-13
+confidence: official
+sources:
+  - { title: "OpenAI interview guide", url: "https://openai.com/interview-guide/", kind: official }
+typical_weeks: 4
+stages:
+  - name: Application review
+    format: résumé review, about a week
+    who: recruiting team
+    grades: [relevant experience]
+    prep: "A CV that leads with shipped, user-facing work."
+  - name: Introductory calls
+    format: call with a recruiter or the hiring manager
+    who: recruiter or hiring manager
+    grades: [motivation, goals, knowledge of OpenAI's recent work]
+    prep: "Your pitch; read OpenAI's recent updates, especially the team's."
+  - name: Skills-based assessment
+    format: varies by team (pair coding, take-home, or technical test; possibly more than one)
+    who: engineers
+    grades: [coding, problem-solving, communication]
+    prep: "Ask the recruiter which format and whether AI tools are allowed; practical coding."
+  - name: Final interviews
+    format: 4-6 hours with 4-6 people over 1-2 days, virtual by default
+    who: team members
+    grades: [solution design, code quality, performance, test coverage, communication, collaboration, mission alignment]
+    prep: "Practical coding with tests, system design in your area, behavioural stories; for FDE, customer scenarios."
+  - name: Decision
+    format: within about a week; references may be requested
+    who: hiring team
+    grades: [overall]
+    prep: "Have references ready."
+notes: >-
+  OpenAI's guide is an example process and says experiences differ; assessment formats vary by team. It
+  values "high potential" (ramping up quickly in a new domain). FDE-specific rounds (decomposition,
+  customer scenarios) are reported by candidates, not in the official guide.

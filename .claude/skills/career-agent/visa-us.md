@@ -42,3 +42,14 @@ date you checked.
 `python3 tools/visa/visa.py employer "<company>"` gives LCA (H-1B) filings, PERM cases, the certified
 rate, median days from PERM filing to decision, and declared H-1B wages, from DOL disclosure data
 refreshed quarterly. A company with many H-1Bs and no PERM cases may not sponsor green cards: ask.
+
+## Switching jobs and the NIW
+
+- `/switch` applies these rules to each offer: H-1B portability (work can start once USCIS has received the
+  transfer petition; most attorneys advise waiting for the receipt notice); an approved I-140 keeps its
+  priority date; 180+ days after approval it can't be withdrawn and supports 3-year extensions past year
+  six (AC21 104(c)); a PERM or I-140 pending 365+ days supports 1-year extensions (AC21 106(a)). A PERM
+  short of I-140 approval is lost on a move.
+- An NIW is a self-petition: it moves with you, and an approved one keeps its priority date for any later
+  employer petition. `/niw` tracks the evidence.
+- Planning, not legal advice: an immigration attorney confirms before the user resigns.

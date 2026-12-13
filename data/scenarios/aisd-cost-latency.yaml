@@ -1,0 +1,26 @@
+id: aisd-cost-latency
+title: "Cut the cost of our AI feature by 70% without users noticing"
+domain: AI infrastructure
+round: system-design
+minutes: 40
+brief: >-
+  A retail app's AI shopping assistant costs $400k a month in model calls and has a 6-second median
+  response time. The CFO wants cost down 70%; product wants it faster. Design the changes.
+persona: >-
+  Interviewer playing the engineering director. Numbers-driven; asks what you'd measure first.
+hidden_facts:
+  - { fact: "40% of questions are near-duplicates (store hours, return policy, order status).", reveal_when: "asked about traffic mix or common questions" }
+  - { fact: "Every request sends the full 12-page product catalogue prompt.", reveal_when: "asked about prompt size or context" }
+  - { fact: "Order-status answers need live data and must not be cached.", reveal_when: "asked about caching or freshness" }
+pushback:
+  - "Just switch to the cheapest model."
+  - "How do you prove quality didn't drop?"
+good_signals:
+  - Measures first: cost and latency by request type
+  - Routing: deterministic answers or small models for simple intents, large model only when needed
+  - Prompt trimming, retrieval instead of stuffing, caching where safe, streaming for perceived latency
+  - Quality guarded by an eval set and an A/B or shadow test before rollout
+red_flags:
+  - Cuts cost with no quality check
+  - Caches answers that need live data
+rubric: [requirements, measurement, architecture, tradeoffs, evaluation]

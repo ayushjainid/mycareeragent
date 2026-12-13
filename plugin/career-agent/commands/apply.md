@@ -100,3 +100,7 @@ date today. When the user says it's submitted: Status Applied, Next action "Foll
 date +7 days. Record the tailoring choices so `/report` can compare them later (tailoring A/B log):
 `python3 ${CLAUDE_PLUGIN_ROOT}/tools/insights/variants.py record <key> --tags "headline:<short>,letter:yes|no,lead:<theme of first bullet>,template:<cv.template>,referral:yes|no"`.
 Keep tag values few and reusable (e.g. `lead:genai` / `lead:platform`), or nothing can be compared.
+
+**Start from a base CV.** `python3 ${CLAUDE_PLUGIN_ROOT}/tools/cv/bases.py pick me/applications/<key>/posting.md --title "<title>"`
+names the nearest approved base (`/bases`); tailor from `me/cv-bases/<family>.cv.yaml` instead of the master
+CV. Free-text questions: reuse from the answers library (`/answers`). Agency involved: `/agency check` first.

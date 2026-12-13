@@ -1,0 +1,27 @@
+id: aisd-eval-pipeline
+title: "Know when a model or prompt change makes things worse"
+domain: AI quality
+round: system-design
+minutes: 40
+brief: >-
+  Several product teams ship LLM features (summaries, classification, a chat assistant). Last month
+  a model upgrade quietly broke the classifier for one language. Design an evaluation system every
+  team uses before and after changes.
+persona: >-
+  Interviewer playing the ML platform lead. Wants something teams will actually adopt, not a research project.
+hidden_facts:
+  - { fact: "Teams have almost no labelled data; product managers can label 100 examples a week.", reveal_when: "asked about labels, ground truth or datasets" }
+  - { fact: "Production traffic is 30% non-English.", reveal_when: "asked about languages, segments or slices" }
+  - { fact: "Model calls cost about $0.01 each; a full eval run must stay under $200.", reveal_when: "asked about cost or budget" }
+pushback:
+  - "Can't we just use another LLM as the judge for everything?"
+  - "Teams won't write test cases. How do you get adoption?"
+good_signals:
+  - Small curated golden sets per feature, sliced by segment (language), grown from production failures
+  - Mix of exact checks, model-graded checks with spot human review, and online metrics
+  - Eval as a gate in CI for prompt and model changes; dashboards over time
+  - Cost control by sampling and caching
+red_flags:
+  - One aggregate score with no slices
+  - LLM-as-judge with no calibration against humans
+rubric: [requirements, metrics, data, process, adoption, tradeoffs]

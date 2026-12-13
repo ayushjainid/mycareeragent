@@ -41,3 +41,12 @@ posting) or to the user opening the page.
 
 One request at a time per host, Crawl-delay honoured, pages cached in the run. Daily runs fetch only
 postings from the last `sources.days` days.
+
+## Coverage and fallbacks
+
+`scout coverage` shows which target companies the readers can actually read. Workday, Eightfold, Oracle,
+Avature and custom careers sites often rate-limit or refuse automated reads; the fallback is the company's
+**own job-alert emails** (sign up on its careers site), read by `/alerts`. Never work around a refusal.
+Claude's cloud sessions may not be allowed to reach job boards at all; the private me repo's GitHub
+Actions workflow (`templates/me-repo/`) runs the readers on a schedule instead.
+

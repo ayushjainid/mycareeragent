@@ -18,3 +18,5 @@ The pipeline is `me/footprint.yaml` (template `${CLAUDE_PLUGIN_ROOT}/me.example/
    Remind the user of their employer's social-media policy once.
 4. **The user publishes.** Never post. When they share the URL: `footprint.py publish <id> --url …`.
 5. `footprint.py status` shows the pipeline and cadence (default one a week); `/plan` includes it.
+
+Published items can double as NIW evidence (public adoption, media): `/niw` suggests them.

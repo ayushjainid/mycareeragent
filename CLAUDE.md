@@ -22,14 +22,21 @@ You are this user's job-search agent. The framework lives in this repo; the user
 | `me/stories.yaml` | The STAR story bank (confirmed by the user, never invented) |
 | `me/research/` | Company briefs and the user's own loop maps |
 | `me/footprint.yaml` | Posts and write-ups pipeline (the user publishes) |
+| `me/cv-bases/` | Base CV recipes per role family, approved by the user (`/bases`) |
+| `me/niw.yaml` | NIW evidence by prong (`/niw`) |
+| `me/answers-library.yaml` | Reusable free-text answers (never sensitive ones; those stay in answers.md) |
 | `me/state/` | Seen jobs, shortlists, scout runs, status events, rejections, alert candidates (written by the tools) |
 | `me/applications/<company>_<role>/` | One folder per application: the exact posting, CV, letter and answer sheet sent |
 | `.claude/skills/career-agent/` | How to evaluate jobs, write, answer forms and stay safe; read the part a task needs |
-| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/watch`, `/signals`, `/alerts`, `/recruiters`, `/research`, `/hiring-manager`. Apply: `/apply`, `/ats`, `/fill`, `/referrals`, `/asks`, `/portfolio`. Track: `/tracker`, `/outcome`, `/inbox`, `/followup`, `/digest`, `/report`, `/plan`, `/dashboard`, `/timing`, `/rejections`. Interview: `/interview`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/stories`, `/loop`, `/dayof`, `/debrief`. Decide: `/visa`, `/offer`, `/negotiate`. Grow: `/gaps`, `/upskill`, `/proof`, `/footprint`. Setup and sharing: `/setup`, `/contribute` |
-| `tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`tools/scout`); CV renderer and ATS check (`tools/cv`); tracker (`tools/tracker`); visa and comp (`tools/visa`, `tools/comp`); report, digest, mocks, plan, dashboard, timing, triage, asks, stories, loops, packets, variants, rejections, footprint (`tools/insights`); proof-project template (`tools/proof`); portfolio site; practice kit; registry validator |
+| `.claude/commands/` | The workflows. Find: `/scout`, `/rank`, `/rescore`, `/watch`, `/fastlane`, `/coverage`, `/signals`, `/alerts`, `/recruiters`, `/agency`, `/research`, `/stability`, `/prospects`, `/hiring-manager`, `/events`, `/pulse`. Apply: `/apply`, `/bases`, `/answers`, `/ats`, `/fill`, `/referrals`, `/asks`, `/profile`, `/portfolio`. Track: `/tracker`, `/recheck`, `/outcome`, `/inbox`, `/replies`, `/followup`, `/brief`, `/digest`, `/report`, `/plan`, `/dashboard`, `/timing`, `/rejections`. Interview: `/interview`, `/interviewers`, `/schedule`, `/assessment`, `/practice`, `/mock`, `/pitch`, `/stories`, `/questions`, `/loop`, `/dayof`, `/debrief`, `/references`. Decide: `/visa`, `/switch`, `/niw`, `/offer`, `/deadlines`, `/negotiate`. Grow: `/gaps`, `/upskill`, `/proof`, `/footprint`. Setup and sharing: `/setup`, `/sync`, `/demo`, `/evals`, `/contribute` |
+| `tools/` | Deterministic helpers: job readers, watchlist, signals, referrals, gaps (`tools/scout`); CV renderer and ATS check (`tools/cv`); tracker (`tools/tracker`); visa and comp (`tools/visa`, `tools/comp`); report, digest, mocks, plan and retro, brief, dashboard, timing, triage, replies, asks, stories, questions, loops, packets, interviewers, calendar, references, answers library, prospects, events, pulse, re-score, keywords, variants, rejections, footprint (`tools/insights`); switch planner, NIW (`tools/visa`); stability and sponsor builders (`tools/sponsors`); base CVs (`tools/cv/bases.py`); pitch and delivery drills (`tools/practice`); deadlines (`tools/comp`); agency guard (`tools/tracker/represent.py`); me/ sync (`tools/common/mesync.py`); demo; evals; proof-project template (`tools/proof`); portfolio site; practice kit; registry validator |
 | `data/` | Shared public data: job boards, sponsor and wage data, country packs, signal rules |
 
-If `me/` does not exist, the user hasn't onboarded: offer `/setup` before anything else.
+If `me/` does not exist, the user hasn't onboarded: offer `/setup` (or `/demo` to try it first).
+
+**Keep `me/` synced.** When `me/` has its own private repo (`python3 tools/common/mesync.py status`), run
+`mesync.py pull` before reading it and `mesync.py save -m "<what changed>"` after changing it. If it has
+neither a repo nor a recent backup, mention `/sync` once: otherwise the data lives only where this runs.
 
 ## Non-negotiable rules
 

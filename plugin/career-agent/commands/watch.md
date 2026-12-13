@@ -19,5 +19,9 @@ the ATS; test it with `node ${CLAUDE_PLUGIN_ROOT}/tools/scout/dist/scout.mjs boa
    "Decide: /apply?" today (tracker.md).
 4. Report boards that failed (from `log`) in one line; don't retry them harder.
 
+For a strong new role, `/fastlane` ranks it, tailors a CV from the nearest base and pushes a phone
+notification. Boards that refuse or rate-limit: see `/coverage` for the fallback (the company's own
+job-alert emails).
+
 In a scheduled run with no new alerts, end quietly with one line. With alerts, send the summary
 through SendUserMessage so it reaches the user's phone.

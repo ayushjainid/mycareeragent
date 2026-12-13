@@ -12,7 +12,15 @@ employer. Used by `/scout` (a sponsorship signal and the `min_sponsor_filings` f
 
 Names are normalised (legal suffixes removed, upper case), so one company can appear as several
 entities ("AMAZONCOM SERVICES", "AMAZON WEB SERVICES"); `scout sponsor <name>` sums entities that
-start with the company's name. Maintainers refresh it from the sources above about once a year.
+start with the company's name. US rows refresh quarterly (below); UK, Canada and Ireland rows are refreshed
+with `tools/sponsors/build_intl.py` (or the `refresh intl sponsor data` workflow, given the current file links).
+
+`aliases.csv` (company, legal_name) lists other names a company files under, for names that don't
+normalise to the same thing; `data/companies.csv` has an `aliases` column for the same purpose. A company
+found under no name is reported as "no record found", not as a non-sponsor.
+
+`us_perm_family.csv` (employer_norm, family, cases, certified) counts PERM cases by kind of role, using
+the job-title families in `data/title_families.json`.
 
 ## US detail files (refreshed quarterly by `.github/workflows/refresh-us-data.yml`)
 

@@ -5,7 +5,7 @@
 //   board     <vendor:board>                    probe one job board
 //   guard     <file|->                          clean a posting, report hidden/injected text
 //   fetch     <url>                             one posting page as clean text (robots.txt honoured)
-//   sponsor   <employer> [--country US]         sponsor filings for an employer
+//   sponsor   <employer> [--country US] [--kind forward-deployed]   sponsor filings (found or not, via which alias) and PERM record
 //   mark      <key> <status> [--score N] [--note text]   record a /rank decision
 //   watch     [--first]                         new matching roles at me/watchlist.yaml companies
 //   signals   [--days 45]                       hiring signals from watchlist company feeds
@@ -13,24 +13,28 @@
 //   referrals match  [--companies "A,B"] [--sender "Your Name"]   contacts at tracker/watchlist companies
 //   gaps      [--days 30]                       skill-gap heatmap over recent postings
 //   alerts    <file|dir>… [--no-resolve]      jobs from saved job-alert emails, matched to employer postings
+//   coverage  [--probe] [--all] [--json]        which target companies' jobs can be read, and the fallback when not
+//   recheck                                     tracked roles still open, closed, or reposted on the company's board
+//   tags      <file|-> [--title T]              travel, office days, data-plumbing share, quota, customer-facing
 //   ats       --text cv.txt [--pages N] [--posting posting.md] [--required "a|b"]   judge an extracted CV text layer
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
-  checkTextLayer, eligibilityGate, extractRequirements, guardPosting, inferCountry, languageGate, normalizeCompanyName, postingSignals,
-  type DeclaredLanguage, type GateResult, type NormalizedJob, type WorkAuthStatus,
+  checkTextLayer, eligibilityGate, extractRequirements, guardPosting, inferCountry, languageGate, normalizeCompanyName, postingSignals, roleKind, roleTags,
+  type DeclaredLanguage, type GateResult, type RoleTags, type NormalizedJob, type WorkAuthStatus,
 } from "./core/index.js";
 import { fetchAny } from "./ats/adapters.js";
 import { jobPostingsIn } from "./ats/feeds.js";
 import { parseAlertEmail, type AlertJob } from "./alerts.js";
 import { foldNearDuplicates, repostVerdict } from "./dedupe.js";
+import { companyMatches, coverageMarkdown, coverageRows, recheckRole, recordStatus, type BoardStatusFile, type CoverageCompany, type RecheckResult, type TrackedRole } from "./coverage.js";
 import { searchFreehire } from "./freehire.js";
 import { gapMarkdown, skillGaps, type PostingText } from "./gaps.js";
 import { politeFetch } from "./lib/robots.js";
-import { fromGenericCsv, fromGoogleCsv, importLinkedIn, matchTargets, mergeContacts, type Contact, type Target } from "./referrals.js";
+import { applyEmailHistory, fromGenericCsv, fromGoogleCsv, importLinkedIn, matchTargets, mergeContacts, type Contact, type Target } from "./referrals.js";
 import {
-  baseFetch, cmd, flag, has, jobKey, loadSeen, meDir, out, permRecord, positional, readCsv, readJson, readYaml, reason, ROOT, saveSeen, sponsorFilings,
+  baseFetch, cmd, flag, has, jobKey, loadSeen, meDir, out, permRecord, positional, readCsv, readJson, readYaml, reason, ROOT, saveSeen, sponsorFilings, sponsorLookup,
   statePath, today, UA, writeJson,
 } from "./shared.js";
 import { runSignals, type SignalRule } from "./signals.js";
@@ -47,15 +51,23 @@ interface Prefs {
   companies?: { prefer?: string[]; avoid?: string[] }; sources?: { freehire?: boolean; boards?: boolean; days?: number };
   /** How much a US employer's green-card (PERM) record should count: important | normal | off. */
   green_card?: "important" | "normal" | "off";
+  /** Role-shape limits: most travel (%), most office days a week, and work to avoid. Over a limit = a penalty and a note, not a drop. */
+  max_travel?: number; max_office_days?: number; avoid_quota?: boolean; avoid_data_plumbing?: boolean;
+  /** Drop companies with no sponsor record under any known name (default: keep them, flagged "no record found"). */
+  drop_unknown_sponsors?: boolean;
 }
+
+/** The parts of me/immigration.yaml that change how much an employer's PERM record matters. */
+interface Immigration { green_card?: { i140_approved?: string | null; priority_date?: string | null }; niw?: { status?: string | null; approved_on?: string | null } }
 
 // ------------------------------------------------------------------ scoring
 
 interface Candidate {
   key: string; title: string; company: string; location: string | null; country: string | null; remote: string;
   url: string | null; postedAt: string | null; pay: NormalizedJob["pay"]; source: string;
-  sponsorFilings: number | null; perm: PermRecord | null; gates: { verdict: string; notes: string[] }; prescore: number; why: string[];
-  description: string; repost?: string | null; alsoAt?: Array<{ title: string; location: string | null; url: string | null }>;
+  sponsorFilings: number | null; sponsorMatched: boolean | null; sponsorVia?: string | null; perm: PermRecord | null; kind: string; tags: RoleTags;
+  gates: { verdict: string; notes: string[] }; prescore: number; why: string[];
+  description: string; integrity?: string | null; repost?: string | null; alsoAt?: Array<{ title: string; location: string | null; url: string | null }>;
 }
 
 function words(s: string) { return new Set(s.toLowerCase().split(/[^a-z0-9+#]+/).filter((w) => w.length > 1)); }
@@ -78,15 +90,25 @@ function prescore(c: Omit<Candidate, "prescore" | "why">, p: Prefs): { score: nu
     if (c.pay.max >= (p.pay.total_target ?? p.pay.base_min)) { s += 12; why.push(`pay up to ${c.pay.max.toLocaleString()}`); }
     else if (c.pay.max >= p.pay.base_min) s += 6;
   }
-  if (c.sponsorFilings) { s += Math.min(12, Math.log10(1 + c.sponsorFilings) * 4); why.push(`${c.sponsorFilings} sponsor filings (${c.country ?? "?"})`); }
-  const gc = p.green_card ?? (p.needs_sponsorship ? "normal" : "off");
-  if (gc !== "off" && (c.country ?? "US") === "US" && c.perm !== null) {
-    const w = gc === "important" ? 2 : 1;
+  if (c.sponsorFilings) { s += Math.min(12, Math.log10(1 + c.sponsorFilings) * 4); why.push(`${c.sponsorFilings} sponsor filings (${c.country ?? "?"})${c.sponsorVia?.includes("entities") ? `; ${c.sponsorVia}` : ""}`); }
+  else if (c.sponsorMatched === false && p.needs_sponsorship) why.push("no sponsor record found under this name: check the legal name or ask");
+  const gc = gcWeight;
+  if (gc > 0 && (c.country ?? "US") === "US" && c.perm !== null) {
     const { certified, cases } = c.perm;
-    if (certified >= 10 && cases > 0 && certified / cases >= 0.85) { s += 6 * w; why.push(`green-card sponsor (${certified} PERM certified)`); }
-    else if (certified > 0) { s += 2 * w; why.push(`some PERM history (${certified} certified)`); }
-    else if (c.sponsorFilings) { s -= 4 * w; why.push("no PERM cases on record: ask about green card timing"); }
+    const fam = c.perm.family;
+    if (certified >= 10 && cases > 0 && certified / cases >= 0.85) { s += 6 * gc; why.push(`green-card sponsor (${certified} PERM certified)`); }
+    else if (certified > 0) { s += 2 * gc; why.push(`some PERM history (${certified} certified)`); }
+    else if (c.sponsorFilings) { s -= 4 * gc; why.push("no PERM cases on record: ask about green card timing"); }
+    if (fam && fam.name !== "other") {
+      if (fam.certified >= 3) { s += 2 * gc; why.push(`${fam.certified} PERM certified for ${fam.name} roles`); }
+      else if (certified >= 10 && fam.cases === 0) why.push(`PERM history, but none for ${fam.name} roles`);
+    }
   }
+  const tg = c.tags;
+  if (tg.travelPct !== null && p.max_travel !== undefined && tg.travelPct > p.max_travel) { s -= 10; why.push(`travel ${tg.travelPct}% (over your ${p.max_travel}%)`); }
+  if (tg.officeDays !== null && p.max_office_days !== undefined && tg.officeDays > p.max_office_days) { s -= 6; why.push(`${tg.officeDays} office days a week (over your ${p.max_office_days})`); }
+  if (tg.quota && p.avoid_quota) { s -= 10; why.push("mentions quota or commission"); }
+  if (tg.dataPlumbing !== null && tg.dataPlumbing >= 0.6 && p.avoid_data_plumbing) { s -= 6; why.push(`mostly data plumbing (${Math.round(tg.dataPlumbing * 100)}% of the work words)`); }
   if (p.companies?.prefer?.some((x) => normalizeCompanyName(x) === normalizeCompanyName(c.company))) { s += 15; why.push("preferred company"); }
   if (c.gates.verdict === "FLAG") { s -= 8; why.push("gate flag: check"); }
   return { score: Math.round(s), why };
@@ -99,9 +121,19 @@ type DropReason = "seen" | "country" | "title" | "avoid" | "gate" | "pay" | "spo
 type Repost = { key: string; company: string; title: string; url: string | null; note: string; status: string };
 const emptyDropped = (): Record<DropReason, number> => ({ seen: 0, country: 0, title: 0, avoid: 0, gate: 0, pay: 0, sponsor: 0, remote: 0, old: 0, duplicate: 0 });
 
+/** Green-card weight for prescore: 0 off, 1 normal, 2 important; halved when an I-140 is already approved (the priority date is kept). */
+let gcWeight = 0;
+let gcNote: string | null = null;
+
 interface Ctx { p: Prefs; days: number; countries: string[]; status: WorkAuthStatus | null; declared: DeclaredLanguage[]; avoid: Set<string>; exclude: string[] }
 
 function context(p: Prefs, days: number): Ctx {
+  const gc = p.green_card ?? (p.needs_sponsorship ? "normal" : "off");
+  gcWeight = gc === "important" ? 2 : gc === "normal" ? 1 : 0;
+  const im = readYaml<Immigration>(join(meDir, "immigration.yaml"));
+  const approved = im?.green_card?.i140_approved || im?.niw?.approved_on || (im?.niw?.status === "approved" ? "yes" : null);
+  gcNote = null;
+  if (approved && gcWeight) { gcWeight /= 2; gcNote = "an I-140 is approved, so the priority date carries over: PERM records count half"; }
   return {
     p, days, countries: (p.countries ?? ["US"]).map((c) => c.toUpperCase().replace(/^UK$/, "GB")),
     status: p.work_status ?? (p.needs_sponsorship ? "needs_sponsorship" : null),
@@ -137,7 +169,9 @@ function consider(ctx: Ctx, seen: Seen, j: NormalizedJob, company: string, sourc
   if (p.remote === "required" && j.remoteType !== "remote") return { drop: "remote" };
   if (j.postedAt && (now.getTime() - Date.parse(j.postedAt)) / 864e5 > Math.max(days, 1) + 30) return { drop: "old" };
   if (j.pay?.max && p.pay?.base_min && (j.pay.currency ?? p.pay.currency) === (p.pay.currency ?? "USD") && j.pay.max < p.pay.base_min * 0.9) return { drop: "pay" };
-  const text = j.descriptionText ?? "";
+  // Postings are data, not instructions: strip hidden text and note anything aimed at an AI reader.
+  const guarded = j.descriptionText ? guardPosting(j.descriptionText) : null;
+  const text = guarded?.text ?? j.descriptionText ?? "";
   const gates: GateResult[] = [eligibilityGate(postingSignals(text), status)];
   if (declared.length) gates.push(languageGate(text, declared));
   const verdict = gates.some((g) => g.verdict === "FAIL") ? "FAIL" : gates.some((g) => g.verdict === "FLAG") ? "FLAG" : "PASS";
@@ -146,13 +180,21 @@ function consider(ctx: Ctx, seen: Seen, j: NormalizedJob, company: string, sourc
     seen[key] = { first: now.toISOString(), status: "gate-fail", note: notes.join(" | ").slice(0, 300), title: j.title, company, url: j.applyUrl, last: now.toISOString(), n: 1, posted: j.postedAt };
     return { drop: "gate" };
   }
-  const filings = country === "US" || !country ? sponsorFilings(company, "US") : sponsorFilings(company, country);
-  if (p.needs_sponsorship && (p.min_sponsor_filings ?? 0) > 0 && filings !== null && filings < (p.min_sponsor_filings ?? 0) && (country ?? "US") === "US") return { drop: "sponsor" };
-  const perm = (country ?? "US") === "US" ? permRecord(company) : null;
+  const sp = sponsorLookup(company, country && country !== "US" ? country : "US");
+  const filings = sp ? sp.filings : null;
+  if (p.needs_sponsorship && (country ?? "US") === "US" && sp) {
+    // A company we can't find under any name is unknown, not a non-sponsor: keep it (flagged) unless asked otherwise.
+    if (sp.matched && (p.min_sponsor_filings ?? 0) > 0 && sp.filings < (p.min_sponsor_filings ?? 0)) return { drop: "sponsor" };
+    if (!sp.matched && p.drop_unknown_sponsors) return { drop: "sponsor" };
+  }
+  const kind = roleKind(j.title);
+  const perm = (country ?? "US") === "US" ? permRecord(company, kind) : null;
   const base = { key, title: j.title, company, location: j.locationText, country, remote: j.remoteType, url: j.applyUrl, postedAt: j.postedAt, pay: j.pay,
-    source, sponsorFilings: filings, perm, gates: { verdict, notes }, description: text.slice(0, 6000) };
+    source, sponsorFilings: filings, sponsorMatched: sp ? sp.matched : null, sponsorVia: sp?.via ?? null, perm, kind, tags: roleTags(text), gates: { verdict, notes }, description: text.slice(0, 6000),
+    integrity: guarded && guarded.report.level === "alarm" ? guarded.report.verdict : null };
   const { score, why } = prescore(base, p);
-  return { candidate: { ...base, prescore: score, why } };
+  if (base.integrity) why.unshift(`posting has hidden text aimed at AI (${base.integrity}): read it yourself before applying`);
+  return { candidate: { ...base, prescore: base.integrity ? score - 15 : score, why } };
 }
 
 // ------------------------------------------------------------------ run
@@ -173,17 +215,21 @@ async function run() {
     const boards = [...readCsv(join(ROOT, "data", "companies.csv")), ...readCsv(join(meDir, "companies.csv"))].filter((b) => b.ats_vendor && b.ats_board);
     let i = 0, ok = 0, failed = 0;
     const failures: string[] = [];
+    const status = readJson<BoardStatusFile>(statePath("board-status.json"), {});
+    const at = now.toISOString();
     const worker = async () => {
       while (i < boards.length) {
         const b = boards[i++]!;
         try {
           const r = await fetchAny({ vendor: b.ats_vendor as never, board: b.ats_board! }, { fetcher: f, maxDetails: 40 });
           for (const j of r.jobs) raw.push({ job: j, company: b.name!, source: b.ats_vendor!, country: inferCountry(j.locationText) });
+          recordStatus(status, b.ats_vendor!, b.ats_board!, true, r.jobs.length, null, at);
           ok++;
-        } catch (e) { failed++; failures.push(`${b.name} (${b.ats_vendor}): ${reason(e)}`); }
+        } catch (e) { failed++; failures.push(`${b.name} (${b.ats_vendor}): ${reason(e)}`); recordStatus(status, b.ats_vendor!, b.ats_board!, false, 0, reason(e), at); }
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));
+    writeJson(statePath("board-status.json"), status);
     log.push(`boards: ${ok} read, ${failed} failed, of ${boards.length}`);
     for (const x of failures.slice(0, 25)) log.push(`  ${x}`);
     if (failures.length > 25) log.push(`  …and ${failures.length - 25} more`);
@@ -262,7 +308,8 @@ async function referrals() {
     return out({ wrote: store, contacts: merged.length, companies: companies.size, warnings });
   }
   if (sub === "match") {
-    const contacts = readJson<Contact[]>(store, []);
+    const history = readCsv(join(meDir, "network", "email_history.csv")).map((r) => ({ email: r.email ?? "", name: r.name, sent: Number(r.sent) || 0, received: Number(r.received) || 0, last: r.last || null }));
+    const contacts = applyEmailHistory(readJson<Contact[]>(store, []), history);
     if (!contacts.length) { console.error(`No contacts yet: scout referrals import --linkedin Connections.csv (see /referrals).`); process.exit(2); }
     const targets: Target[] = flag("companies") ? flag("companies")!.split(",").map((c) => ({ company: c.trim() })) : trackerTargets();
     const cv = readYaml<{ basics?: { name?: string } }>(join(meDir, "cv.yaml"));
@@ -340,10 +387,77 @@ async function alerts() {
   out({ wrote: path, emails: files.length, jobs: parsed.length, unique: unique.length, kept: candidates.length, matchedToEmployer: candidates.filter((c) => c.matched).length, dropped });
 }
 
+// ------------------------------------------------------------------ coverage, recheck
+
+function coverageCompanies(): CoverageCompany[] {
+  const byName = new Map<string, CoverageCompany>();
+  for (const b of [...readCsv(join(ROOT, "data", "companies.csv")), ...readCsv(join(meDir, "companies.csv"))])
+    byName.set(normalizeCompanyName(b.name!), { name: b.name!, vendor: b.ats_vendor || null, board: b.ats_board || null, domain: b.domain || null, tier: null, watch: false });
+  const wl = readYaml<Watchlist>(join(meDir, "watchlist.yaml"));
+  for (const c of wl?.companies ?? []) {
+    const [vendor, ...rest] = (c.board ?? "").split(":");
+    const k = normalizeCompanyName(c.name);
+    const prev = byName.get(k);
+    byName.set(k, { name: c.name, vendor: vendor || prev?.vendor || null, board: rest.join(":") || prev?.board || null, domain: prev?.domain ?? null, tier: c.tier ?? null, watch: true });
+  }
+  // Only the companies you watch, plus any with a known problem, unless --all.
+  return [...byName.values()];
+}
+
+async function coverage() {
+  const status = readJson<BoardStatusFile>(statePath("board-status.json"), {});
+  let companies = coverageCompanies();
+  if (has("probe")) {
+    const f = politeFetch(baseFetch);
+    const at = new Date().toISOString();
+    for (const c of companies.filter((x) => x.vendor && x.board && (x.watch || has("all")))) {
+      try { const r = await fetchAny({ vendor: c.vendor as never, board: c.board! }, { fetcher: f, maxPages: 1, maxDetails: 0 }); recordStatus(status, c.vendor!, c.board!, true, r.jobs.length, null, at); }
+      catch (e) { recordStatus(status, c.vendor!, c.board!, false, 0, reason(e), at); }
+    }
+    writeJson(statePath("board-status.json"), status);
+  }
+  if (!has("all")) companies = companies.filter((c) => c.watch || (c.vendor && c.board && status[`${c.vendor}:${c.board}`]?.ok === false));
+  const rows = coverageRows(companies, status);
+  writeJson(statePath("coverage.json"), { generated: new Date().toISOString(), rows });
+  if (has("json")) return out(rows);
+  console.log(coverageMarkdown(rows));
+}
+
+async function recheck() {
+  const csv = join(meDir, "state", "applications.csv");
+  const active = new Set(["Shortlisted", "Drafting", "Ready to apply", "Applied", "Recruiter screen", "Interviewing"]);
+  const rows: TrackedRole[] = readCsv(csv).filter((r) => active.has(r.Status ?? "") && r["Posting URL"]).map((r) => ({ key: r.Key!, company: r.Company!, role: r.Role!, status: r.Status!, url: r["Posting URL"]! }));
+  const companies = coverageCompanies();
+  const f = politeFetch(baseFetch);
+  const results: RecheckResult[] = [];
+  const cache = new Map<string, { jobs: NormalizedJob[]; complete: boolean } | null>();
+  for (const r of rows) {
+    const c = companies.find((x) => companyMatches(x.name, r.company) && x.vendor && x.board);
+    if (!c) { results.push({ key: r.key, company: r.company, role: r.role, status: r.status, state: "unknown", note: "no readable board for this company" }); continue; }
+    const k = `${c.vendor}:${c.board}`;
+    if (!cache.has(k)) {
+      try { const x = await fetchAny({ vendor: c.vendor as never, board: c.board! }, { fetcher: f, maxDetails: 0 }); cache.set(k, { jobs: x.jobs, complete: x.complete !== false }); }
+      catch { cache.set(k, null); }
+    }
+    const got = cache.get(k);
+    results.push(got ? recheckRole(r, got.jobs, got.complete) : { key: r.key, company: r.company, role: r.role, status: r.status, state: "unknown", note: "couldn't read the board this time" });
+  }
+  const path = statePath(`recheck-${today()}.json`);
+  writeJson(path, { generated: new Date().toISOString(), checked: results.length, results });
+  out({ wrote: path, checked: results.length, closed: results.filter((x) => x.state === "closed").length, reposted: results.filter((x) => x.state === "reposted").length,
+    changes: results.filter((x) => x.state === "closed" || x.state === "reposted") });
+}
+
 // ------------------------------------------------------------------ main
 
 async function main() {
   if (cmd === "run") return run();
+  if (cmd === "coverage") return coverage();
+  if (cmd === "tags") {
+    const src = positional[0] && positional[0] !== "-" ? readFileSync(positional[0], "utf8") : readFileSync(0, "utf8");
+    return out({ kind: flag("title") ? roleKind(flag("title")!) : null, ...roleTags(guardPosting(src).text) });
+  }
+  if (cmd === "recheck") return recheck();
   if (cmd === "board") {
     const [vendor, ...b] = (positional[0] ?? "").split(":");
     const r = await fetchAny({ vendor: vendor as never, board: b.join(":") }, { fetcher: politeFetch(baseFetch), maxPages: 2, maxDetails: 3 });
@@ -365,7 +479,10 @@ async function main() {
   }
   if (cmd === "sponsor") {
     const name = positional.join(" ");
-    return console.log(JSON.stringify({ employer: name, norm: normalizeCompanyName(name), filings: sponsorFilings(name, (flag("country") ?? "US").toUpperCase()) }));
+    const country = (flag("country") ?? "US").toUpperCase();
+    const sp = sponsorLookup(name, country);
+    return console.log(JSON.stringify({ employer: name, norm: normalizeCompanyName(name), filings: sp?.filings ?? null, found: sp?.matched ?? null, via: sp?.via ?? null,
+      perm: country === "US" ? permRecord(name, flag("kind") ?? null) : null }));
   }
   if (cmd === "mark") {
     const [key, status] = positional;
@@ -408,7 +525,7 @@ async function main() {
       required: (flag("required") ?? "").split("|").map((s) => s.trim()).filter(Boolean), keywords,
     }));
   }
-  console.error("commands: run | board | guard | fetch | sponsor | mark | watch | signals | alerts | referrals | gaps | ats   (see the header of tools/scout/src/cli.ts)");
+  console.error("commands: run | board | guard | fetch | sponsor | mark | watch | signals | alerts | referrals | gaps | ats | coverage | recheck | tags   (see the header of tools/scout/src/cli.ts)");
   process.exit(2);
 }
 

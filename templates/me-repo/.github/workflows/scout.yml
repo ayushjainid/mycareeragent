@@ -1,0 +1,67 @@
+# Reads job boards on a schedule and commits what it found to state/. Claude ranks it afterwards.
+# Lives in your PRIVATE me repo (copied there by /setup). The job readers honour robots.txt and back
+# off on 429/403; a board that refuses is reported in state/board-status.json, not worked around.
+name: scout
+on:
+  schedule:
+    - cron: "17 10 * * *"        # daily full run (about 5-6am US Eastern)
+    - cron: "47 14,18,22 * * *"  # watchlist three more times a day
+    - cron: "23 11 * * 1"        # Mondays: signals, coverage map, citations
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "run | watch | weekly | verify-boards"
+        default: run
+permissions:
+  contents: write
+concurrency:
+  group: scout
+  cancel-in-progress: false
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: me }
+      - uses: actions/checkout@v4
+        with: { repository: ayushjainid/mycareeragent, path: framework }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pyyaml
+      - name: Pick the job
+        id: pick
+        run: |
+          job="${{ github.event.inputs.job }}"
+          if [ -z "$job" ]; then
+            case "${{ github.event.schedule }}" in
+              "47 14,18,22 * * *") job=watch ;;
+              "23 11 * * 1") job=weekly ;;
+              *) job=run ;;
+            esac
+          fi
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+      - name: Run
+        env:
+          CAREER_AGENT_ME: ${{ github.workspace }}/me
+        working-directory: framework
+        run: |
+          set -u
+          S="node tools/scout/dist/scout.mjs"
+          case "${{ steps.pick.outputs.job }}" in
+            run)    $S run --days 3 > /dev/null; $S watch > /dev/null; $S recheck > /dev/null || true ;;
+            watch)  $S watch > /dev/null ;;
+            weekly) $S signals > /dev/null || true; $S coverage > /dev/null; python3 tools/visa/niw.py citations --fetch || true ;;
+            verify-boards) $S coverage --probe > /dev/null ;;
+          esac
+      - name: Commit results
+        working-directory: me
+        run: |
+          git config user.name "career-agent bot"
+          git config user.email "career-agent@users.noreply.github.com"
+          git add -A state network 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "scout: ${{ steps.pick.outputs.job }} $(date -u +%F)"
+          git pull -q --rebase && git push -q

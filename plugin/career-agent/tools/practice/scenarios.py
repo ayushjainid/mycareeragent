@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Customer-scenario and decomposition mock library (data/scenarios/*.yaml, plus me/scenarios/*.yaml).
 
-    python tools/practice/scenarios.py list [--round decomposition|customer-scenario] [--domain retail]
+    python tools/practice/scenarios.py list [--round decomposition|customer-scenario|system-design] [--domain retail]
     python tools/practice/scenarios.py show <id> --as candidate       the brief only (what you'd see in the room)
     python tools/practice/scenarios.py show <id> --as interviewer     persona, hidden facts, pushback, signals (for Claude)
     python tools/practice/scenarios.py next [--round …]               the scenario you've practised least (from me/interviews/mocks.csv)
@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from common.paths import me_dir  # noqa: E402
 
+ROUNDS = ("decomposition", "customer-scenario", "system-design")
 REQUIRED = {"id", "title", "round", "minutes", "brief", "persona", "hidden_facts", "pushback", "good_signals", "red_flags", "rubric"}
 
 
@@ -42,8 +43,8 @@ def validate(s: dict) -> list[str]:
     for f in s.get("hidden_facts") or []:
         if not {"fact", "reveal_when"} <= set(f):
             errs.append(f"{s.get('id')}: hidden fact needs fact and reveal_when")
-    if s.get("round") not in ("decomposition", "customer-scenario"):
-        errs.append(f"{s.get('id')}: round must be decomposition or customer-scenario")
+    if s.get("round") not in ROUNDS:
+        errs.append(f"{s.get('id')}: round must be one of {', '.join(ROUNDS)}")
     return errs
 
 

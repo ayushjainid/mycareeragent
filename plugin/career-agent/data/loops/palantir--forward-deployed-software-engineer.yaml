@@ -1,0 +1,33 @@
+company: Palantir
+role_family: forward deployed software engineer
+as_of: 2026-12-13
+confidence: reported
+sources:
+  - { title: "Palantir: Navigating open-ended questions", url: "https://www.palantir.com/careers/getting-hired/navigating-open-ended-questions/", kind: official }
+  - { title: "Exponent: Palantir FDE interview guide", url: "https://www.tryexponent.com/guides/palantir-forward-deployed-engineer-interview", kind: reported }
+  - { title: "Prepfully: Palantir software engineer interview guide", url: "https://prepfully.com/interview-guides/palantir-software-engineer", kind: reported }
+stages:
+  - name: Recruiter screen
+    format: call
+    who: recruiter
+    grades: [motivation, fit]
+    prep: "Why forward deployed work; mission questions."
+  - name: Technical screen
+    format: coding or online assessment
+    who: engineer
+    grades: [coding]
+    prep: "Practical coding (/practice)."
+  - name: Decomposition (open-ended) interview
+    format: about 60 min, little or no code
+    who: engineer acting as a customer
+    grades: [scoping a vague problem, breaking it into parts, trade-offs, communication]
+    prep: "/mock decomposition; Palantir's own open-ended-questions guide."
+  - name: Learning and re-engineering rounds
+    format: onsite, varies
+    who: engineers
+    grades: [learning an unfamiliar system quickly, improving existing code]
+    prep: "Read unfamiliar code and docs under time pressure."
+notes: >-
+  Palantir publishes a guide to open-ended questions; the other stage details are candidate reports.
+  Some FDSE loops reportedly include a take-home. Some government roles require US citizenship or a
+  clearance; check the posting.

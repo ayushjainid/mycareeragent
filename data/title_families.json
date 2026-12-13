@@ -1,0 +1,13 @@
+{
+  "_doc": "Job-title families, first match wins. Used by the job finder (PERM record for the kind of role) and tools/sponsors/build_us.py (PERM cases by family). Patterns are case-insensitive regexes.",
+  "families": [
+    ["forward-deployed", "forward[- ]deployed|deployment strategist|deployed engineer"],
+    ["solutions", "solutions? (architect|engineer|consultant)|sales engineer|customer engineer|field engineer|technical account|pre-?sales"],
+    ["ml-ai", "machine learning|\\bml\\b|\\bai\\b|artificial intelligence|applied scientist|research (engineer|scientist)|llm|deep learning|computer vision|nlp"],
+    ["data", "data (engineer|architect|platform)|analytics engineer|etl|big data"],
+    ["data-science", "data scien|statistic|quantitative analyst"],
+    ["software", "software|developer|programmer|backend|back-end|front-?end|full[- ]?stack|application engineer|platform engineer|systems engineer|\\bsde\\b|\\bswe\\b|engineer(ing)? (ii|iii|iv|lead|manager)|member of technical staff"],
+    ["devops-sre", "devops|site reliability|\\bsre\\b|infrastructure|cloud engineer|network engineer|security engineer"],
+    ["product", "product manager|program manager|product owner"]
+  ]
+}

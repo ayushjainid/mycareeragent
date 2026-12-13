@@ -23,3 +23,6 @@ If the user asks for help during a real assessment, decline and offer a debrief 
 Problems include `in_memory_db`, `bank_system`, `rate_limiter`, `llm_tool_loop` (an agent tool-use
 loop: dispatch, retries, budgets, tracing) and `log_ingest` (parse, dedupe, window, backfill). Add your
 own with the layout in CONTRIBUTING.md; `practice.py verify` checks the reference solutions.
+
+The 90-minute clock starts at `new`; you see one level at a time, and passing `test --level N` reveals
+the next. `practice.py status <workspace>` shows time left and when each level was passed; `done` records it.

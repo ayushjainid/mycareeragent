@@ -34,3 +34,6 @@ Use this in `/rank` when sponsorship is a gate and in `/offer` when comparing em
 **Which employers sponsor this kind of role?** `python3 ${CLAUDE_PLUGIN_ROOT}/tools/visa/visa.py title "<job title>" [--top 25]`
 lists employers with certified H-1B filings for that title family, with the market wage percentiles and
 similar titles to search for. Use it to add companies to `me/watchlist.yaml`.
+
+**Changing jobs?** `/switch` shows what an offer does to the H-1B clock, the green card and unvested pay, and
+the best resign date. **NIW?** `/niw` tracks the evidence. **Employer stability:** `/stability <company>`.

@@ -23,6 +23,10 @@ premium processing, when the green card starts). Ask for anything missing; don't
 - non-money factors from `me/profile.md` (energisers, drains, travel, remote) in one line each.
 Recommend nothing on the user's behalf beyond laying out the trade; they decide.
 
+## deadlines and switching
+`/deadlines` lists offer deadlines and drafts an extension request; `/switch` shows what accepting does to
+the user's H-1B clock, green card and unvested pay, and the best resign date. Run both before deciding.
+
 ## negotiate <company>
 Draft a Gmail **draft** to the recruiter (never send): warm, specific, one ask (usually base or
 sign-on, or equity), backed by facts the user is willing to share (a competing offer's numbers only

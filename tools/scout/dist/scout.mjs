@@ -8561,6 +8561,83 @@ function titleFamily(title) {
   return t.split(/\s+/).filter((w) => w && !LEVEL_WORDS2.has(w)).join(" ").trim();
 }
 
+// ../../data/title_families.json
+var title_families_default = {
+  _doc: "Job-title families, first match wins. Used by the job finder (PERM record for the kind of role) and tools/sponsors/build_us.py (PERM cases by family). Patterns are case-insensitive regexes.",
+  families: [
+    ["forward-deployed", "forward[- ]deployed|deployment strategist|deployed engineer"],
+    ["solutions", "solutions? (architect|engineer|consultant)|sales engineer|customer engineer|field engineer|technical account|pre-?sales"],
+    ["ml-ai", "machine learning|\\bml\\b|\\bai\\b|artificial intelligence|applied scientist|research (engineer|scientist)|llm|deep learning|computer vision|nlp"],
+    ["data", "data (engineer|architect|platform)|analytics engineer|etl|big data"],
+    ["data-science", "data scien|statistic|quantitative analyst"],
+    ["software", "software|developer|programmer|backend|back-end|front-?end|full[- ]?stack|application engineer|platform engineer|systems engineer|\\bsde\\b|\\bswe\\b|engineer(ing)? (ii|iii|iv|lead|manager)|member of technical staff"],
+    ["devops-sre", "devops|site reliability|\\bsre\\b|infrastructure|cloud engineer|network engineer|security engineer"],
+    ["product", "product manager|program manager|product owner"]
+  ]
+};
+
+// src/core/roleTags.ts
+var FAMILIES = title_families_default.families.map(([n, re]) => [n, new RegExp(re, "i")]);
+function roleKind(title) {
+  for (const [n, re] of FAMILIES) if (re.test(title)) return n;
+  return "other";
+}
+function lineOf(text, idx) {
+  const start = Math.max(text.lastIndexOf("\n", idx) + 1, idx - 160);
+  const endNl = text.indexOf("\n", idx);
+  const end = Math.min(endNl === -1 ? text.length : endNl, idx + 200);
+  return text.slice(start, end).replace(/\s+/g, " ").trim();
+}
+var WORD_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+var PLUMBING = /\b(etl|elt|data pipelines?|pipelines?|data warehouse|warehousing|data migration|migrations?|data integration|ingestion|data modell?ing|schema|sql|dbt|airflow|spark|kafka|data quality|data cleaning|data wrangling|connectors?)\b/gi;
+var AI_APP = /\b(llms?|large language models?|agents?|agentic|rag|retrieval|prompt(ing| engineering)?|fine-?tun(e|ing)|evals?|evaluations?|generative ai|genai|copilots?|ai applications?|model deployment|inference)\b/gi;
+function roleTags(text) {
+  const t = text ?? "";
+  let travelPct = null, travelLine = null;
+  const travelRes = [/travel[^.\n%]{0,40}?(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\s*%/i, /travel[^.\n%]{0,40}?(\d{1,3})\s*%/i, /(\d{1,3})\s*%\s*(?:of the time\s*)?(?:domestic |international |client |customer )?travel/i];
+  for (const re of travelRes) {
+    const m = re.exec(t);
+    if (m) {
+      travelPct = Math.max(...m.slice(1).filter(Boolean).map(Number));
+      travelLine = lineOf(t, m.index);
+      break;
+    }
+  }
+  if (travelPct === null) {
+    const m = /\b(extensive|frequent|significant|heavy) travel|travel (extensively|frequently|regularly)|on-?site with customers? (most|several days)/i.exec(t);
+    if (m) {
+      travelPct = 50;
+      travelLine = lineOf(t, m.index);
+    }
+  }
+  let officeDays = null, officeLine = null;
+  const om = /(\d|one|two|three|four|five)\s*(?:\+\s*)?days?\s*(?:a|per|each)?\s*week\s*(?:in|at|from)?\s*(?:the|our)?\s*(?:office|on-?site|in person)/i.exec(t) ?? /(?:in (?:the )?office|on-?site|in person)\s*(\d|one|two|three|four|five)\s*days?/i.exec(t);
+  if (om) {
+    const v = om[1].toLowerCase();
+    officeDays = WORD_NUM[v] ?? Number(v);
+    officeLine = lineOf(t, om.index);
+  } else {
+    const full = /\b(fully on-?site|five days a week in (the )?office|100% (on-?site|in office))\b/i.exec(t);
+    if (full) {
+      officeDays = 5;
+      officeLine = lineOf(t, full.index);
+    }
+  }
+  const p = (t.match(PLUMBING) ?? []).length, a = (t.match(AI_APP) ?? []).length;
+  const dataPlumbing = p + a >= 3 ? Math.round(p / (p + a) * 100) / 100 : null;
+  const q = /\b(quota[- ]carrying|carry(ing)? a quota|sales quota|quota attainment|on-target earnings|\bote\b|commission)\b/i.exec(t);
+  const cf = (t.match(/\b(customers?|clients?|stakeholders?|on-?site with|executive|workshops?|discovery calls?|pre-?sales|demos?)\b/gi) ?? []).length;
+  return {
+    travelPct,
+    travelLine,
+    officeDays,
+    officeLine,
+    dataPlumbing,
+    quota: q ? lineOf(t, q.index) : null,
+    customerFacing: cf >= 8 ? "high" : cf >= 3 ? "some" : "low"
+  };
+}
+
 // src/lib/robots.ts
 var BOT_NAME = "CareerAgentBot";
 function parseRobotsFull(text, agent = BOT_NAME) {
@@ -10094,6 +10171,61 @@ function repostVerdict(entry, postedAt, now = /* @__PURE__ */ new Date(), gapDay
   return { repost, longRunning, daysSinceFirst, note };
 }
 
+// src/coverage.ts
+var FRAGILE = /* @__PURE__ */ new Set(["workday", "eightfold", "oracle", "avature", "amazon", "sitemap"]);
+function recordStatus(prev, vendor, board, ok, jobs, error, at) {
+  const k = `${vendor}:${board}`;
+  const old = prev[k];
+  prev[k] = { vendor, board, ok, jobs, error: error ? error.slice(0, 200) : null, at, fails: ok ? 0 : (old?.fails ?? 0) + 1 };
+  return prev;
+}
+function coverageRows(companies, status) {
+  return companies.map((c) => {
+    const st = c.vendor && c.board ? status[`${c.vendor}:${c.board}`] : void 0;
+    const site = c.domain ? `its careers site (${c.domain})` : "its careers site";
+    let state, fallback = null;
+    if (!c.vendor || !c.board) {
+      state = "no board";
+      fallback = `No job board on file. Sign up for job alerts on ${site} and run /alerts on them; add the board if you find one (/contribute).`;
+    } else if (st && !st.ok) {
+      state = "failing";
+      fallback = /429|403|refus|robots/i.test(st.error ?? "") ? `The board refuses or rate-limits automated reads. Don't work around it: sign up for job alerts on ${site} and run /alerts.` : `Last read failed (${st.error ?? "error"}). Check the board id with \`scout board ${c.vendor}:${c.board}\`; meanwhile use job alerts from ${site}.`;
+    } else if (FRAGILE.has(c.vendor)) {
+      state = st ? "read" : "fragile";
+      fallback = `${c.vendor} sites often rate-limit. Back it up with job alerts from ${site}, read by /alerts.`;
+    } else {
+      state = st ? "read" : "unknown";
+      if (!st) fallback = "Not read yet: the next /scout or /watch run will check it.";
+    }
+    return { ...c, state, jobs: st?.jobs ?? null, lastError: st && !st.ok ? st.error : null, fallback };
+  }).sort((a, b) => (a.tier ?? 9) - (b.tier ?? 9) || a.name.localeCompare(b.name));
+}
+function coverageMarkdown(rows) {
+  const n = (s) => rows.filter((r) => r.state === s).length;
+  const lines = [`Coverage: ${n("read")} read \xB7 ${n("fragile")} fragile \xB7 ${n("failing")} failing \xB7 ${n("no board")} no board \xB7 ${n("unknown")} not checked yet`, ""];
+  for (const r of rows.filter((x) => x.state !== "read" || x.fallback))
+    lines.push(`- ${r.name}${r.tier ? ` (tier ${r.tier})` : ""}: ${r.state}${r.vendor ? ` [${r.vendor}:${r.board}]` : ""}${r.fallback ? ` \u2014 ${r.fallback}` : ""}`);
+  return lines.join("\n");
+}
+function idOf(url) {
+  const m = /(?:jobs?|positions?|postings?|job_id=|gh_jid=|req)[/=]?([A-Za-z0-9-]{5,})/i.exec(url) ?? /\/([0-9a-f-]{8,}|\d{5,})(?:[/?#]|$)/i.exec(url);
+  return m ? m[1].toLowerCase() : null;
+}
+var normTitle = (t) => t.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function recheckRole(r, jobs, complete) {
+  const base = { key: r.key, company: r.company, role: r.role, status: r.status };
+  const id = idOf(r.url);
+  const byUrl = jobs.find((j) => j.applyUrl && (j.applyUrl === r.url || id && (idOf(j.applyUrl) === id || j.applyUrl.toLowerCase().includes(id))));
+  if (byUrl) return { ...base, state: "open", note: "still listed" };
+  const same = jobs.find((j) => normTitle(j.title) === normTitle(r.role));
+  if (same) return { ...base, state: "reposted", note: "the same title is listed under a new link: the old posting was closed and re-opened, or a second opening", newUrl: same.applyUrl };
+  if (!complete) return { ...base, state: "unknown", note: "the board was only partly read; can't tell" };
+  return { ...base, state: "closed", note: "no longer on the company's board" };
+}
+function companyMatches(a, b) {
+  return normalizeCompanyName(a) === normalizeCompanyName(b);
+}
+
 // src/freehire.ts
 var FREEHIRE_API = process.env.FREEHIRE_API_URL ?? "https://freehire.me";
 var UA4 = { "user-agent": "CareerAgentBot/0.1 (+https://github.com/ayushjainid/mycareeragent)", accept: "application/json" };
@@ -10287,6 +10419,18 @@ function mergeContacts(...lists) {
   }
   return [...by.values()];
 }
+function applyEmailHistory(contacts, history) {
+  const byEmail = new Map(history.filter((h) => h.email).map((h) => [h.email.toLowerCase(), h]));
+  const byName = new Map(history.filter((h) => h.name).map((h) => [h.name.toLowerCase().trim(), h]));
+  return contacts.map((c) => {
+    const h = c.email && byEmail.get(c.email.toLowerCase()) || byName.get(c.name.toLowerCase().trim());
+    if (!h) return c;
+    const twoWay = h.sent > 0 && h.received > 0;
+    const extra = Math.min(h.sent, 10) + Math.min(h.received, 10) + (twoWay ? 3 : 0);
+    const last = [c.lastContact, h.last].filter(Boolean).sort().pop() ?? null;
+    return { ...c, messages: c.messages + extra, lastContact: last, email: c.email ?? h.email };
+  });
+}
 function warmth(c, now = /* @__PURE__ */ new Date()) {
   let s = Math.min(40, c.messages * 8);
   if (c.lastContact) {
@@ -10421,42 +10565,117 @@ function readCsv(path) {
 var jobKey = (company, title) => `${normalizeCompanyName(company).toLowerCase().replace(/ /g, "-")}__${title.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 var loadSeen = () => readJson(statePath("seen.json"), {});
 var saveSeen = (s) => writeJson(statePath("seen.json"), s);
+var aliasCache = null;
+function companyAliases(company) {
+  if (!aliasCache) {
+    aliasCache = /* @__PURE__ */ new Map();
+    const add = (name, alias) => {
+      if (!name || !alias) return;
+      const k = normalizeCompanyName(name);
+      const list = aliasCache.get(k) ?? [];
+      for (const a of alias.split(/[;|]/).map((x) => x.trim()).filter(Boolean)) if (!list.includes(a)) list.push(a);
+      aliasCache.set(k, list);
+    };
+    for (const r of [...readCsv(join2(ROOT, "data", "companies.csv")), ...readCsv(join2(meDir, "companies.csv"))]) add(r.name, r.aliases);
+    for (const r of readCsv(join2(ROOT, "data", "sponsors", "aliases.csv"))) add(r.company, r.legal_name);
+  }
+  return aliasCache.get(normalizeCompanyName(company)) ?? [];
+}
 var sponsorCache = null;
-function sponsorFilings(company, country = "US") {
+var lastPrefixEntities = 0;
+function sponsorMatch(norm, country, prefix) {
+  lastPrefixEntities = 0;
+  const exact = sponsorCache.get(`${country}|${norm}`);
+  if (exact !== void 0) return exact;
+  if (!prefix) return null;
+  let sum = 0, any = false;
+  const flat = norm.replace(/ /g, "");
+  for (const [k, v] of sponsorCache) {
+    if (!k.startsWith(`${country}|`)) continue;
+    const name = k.slice(country.length + 1);
+    if (name.startsWith(`${norm} `) || flat.length >= 5 && name.replace(/ /g, "") === flat) {
+      sum += v;
+      any = true;
+      lastPrefixEntities++;
+    }
+  }
+  return any ? sum : null;
+}
+function sponsorLookup(company, country = "US") {
   if (!sponsorCache) {
     sponsorCache = /* @__PURE__ */ new Map();
     for (const r of readCsv(join2(ROOT, "data", "sponsors", "sponsors.csv"))) sponsorCache.set(`${r.country}|${r.employer_norm}`, Number(r.filings) || 0);
   }
   if (!sponsorCache.size) return null;
-  const norm = normalizeCompanyName(company);
-  const exact = sponsorCache.get(`${country}|${norm}`);
-  if (exact !== void 0) return exact;
-  let sum = 0, any = false;
-  for (const [k, v] of sponsorCache) if (k.startsWith(`${country}|${norm} `)) {
-    sum += v;
-    any = true;
+  const aliases = companyAliases(company);
+  if (aliases.length) {
+    let sum = 0, via = null;
+    for (const n of /* @__PURE__ */ new Set([normalizeCompanyName(company), ...aliases.map(normalizeCompanyName)])) {
+      const v = sponsorMatch(n, country, false);
+      if (v !== null) {
+        sum += v;
+        via ??= n;
+      }
+    }
+    if (via) return { filings: sum, matched: true, via };
   }
-  return any ? sum : 0;
+  const direct = sponsorMatch(normalizeCompanyName(company), country, true);
+  if (direct !== null) return { filings: direct, matched: true, via: lastPrefixEntities > 1 ? `${lastPrefixEntities} entities named ${normalizeCompanyName(company)}\u2026: add the legal name to data/sponsors/aliases.csv` : null };
+  return { filings: 0, matched: false, via: null };
 }
 var permCache = null;
-function permRecord(company) {
+var permFamilyCache = null;
+function permMatch(norm, prefix = true) {
+  const hit = permCache.get(norm);
+  if (hit) return { ...hit };
+  if (!prefix) return null;
+  let cases = 0, certified = 0, any = false;
+  const flat = norm.replace(/ /g, "");
+  for (const [k, v] of permCache) if (k.startsWith(`${norm} `) || flat.length >= 5 && k.replace(/ /g, "") === flat) {
+    cases += v.cases;
+    certified += v.certified;
+    any = true;
+  }
+  return any ? { cases, certified, medianDays: null } : null;
+}
+function permRecord(company, family) {
   if (!permCache) {
     permCache = /* @__PURE__ */ new Map();
     for (const r of readCsv(join2(ROOT, "data", "sponsors", "us_perm.csv")))
       permCache.set(r.employer_norm, { cases: Number(r.cases) || 0, certified: Number(r.certified) || 0, medianDays: r.median_days ? Number(r.median_days) : null });
   }
   if (!permCache.size) return null;
-  const norm = normalizeCompanyName(company);
-  const hit = permCache.get(norm);
-  if (hit) return hit;
-  let cases = 0, certified = 0, any = false;
-  const flat = norm.replace(/ /g, "");
-  for (const [k, v] of permCache) if (k.startsWith(`${norm} `) || flat.length >= 5 && k.replace(/ /g, "").startsWith(flat)) {
-    cases += v.cases;
-    certified += v.certified;
-    any = true;
+  const aliases = companyAliases(company).map(normalizeCompanyName);
+  const names = [.../* @__PURE__ */ new Set([normalizeCompanyName(company), ...aliases])];
+  let rec = null;
+  for (const n of names) {
+    const m = permMatch(n, !aliases.length);
+    if (m) rec = rec ? { cases: rec.cases + m.cases, certified: rec.certified + m.certified, medianDays: rec.medianDays ?? m.medianDays } : m;
   }
-  return any ? { cases, certified, medianDays: null } : { cases: 0, certified: 0, medianDays: null };
+  if (!rec && aliases.length) rec = permMatch(names[0], true);
+  rec ??= { cases: 0, certified: 0, medianDays: null };
+  if (family) {
+    if (!permFamilyCache) {
+      permFamilyCache = /* @__PURE__ */ new Map();
+      for (const r of readCsv(join2(ROOT, "data", "sponsors", "us_perm_family.csv")))
+        permFamilyCache.set(`${r.employer_norm}|${r.family}`, { cases: Number(r.cases) || 0, certified: Number(r.certified) || 0 });
+    }
+    if (permFamilyCache.size) {
+      let cases = 0, certified = 0;
+      for (const n of names) {
+        const flat = n.replace(/ /g, "");
+        for (const [k, v] of permFamilyCache) {
+          const [emp, fam] = k.split("|");
+          if (fam === family && (emp === n || !aliases.length && (emp.startsWith(`${n} `) || flat.length >= 5 && emp.replace(/ /g, "") === flat))) {
+            cases += v.cases;
+            certified += v.certified;
+          }
+        }
+      }
+      rec.family = { name: family, cases, certified };
+    }
+  }
+  return rec;
 }
 function reason(e) {
   const err = e;
@@ -10640,22 +10859,45 @@ function prescore(c, p) {
   }
   if (c.sponsorFilings) {
     s += Math.min(12, Math.log10(1 + c.sponsorFilings) * 4);
-    why.push(`${c.sponsorFilings} sponsor filings (${c.country ?? "?"})`);
-  }
-  const gc = p.green_card ?? (p.needs_sponsorship ? "normal" : "off");
-  if (gc !== "off" && (c.country ?? "US") === "US" && c.perm !== null) {
-    const w = gc === "important" ? 2 : 1;
+    why.push(`${c.sponsorFilings} sponsor filings (${c.country ?? "?"})${c.sponsorVia?.includes("entities") ? `; ${c.sponsorVia}` : ""}`);
+  } else if (c.sponsorMatched === false && p.needs_sponsorship) why.push("no sponsor record found under this name: check the legal name or ask");
+  const gc = gcWeight;
+  if (gc > 0 && (c.country ?? "US") === "US" && c.perm !== null) {
     const { certified, cases } = c.perm;
+    const fam = c.perm.family;
     if (certified >= 10 && cases > 0 && certified / cases >= 0.85) {
-      s += 6 * w;
+      s += 6 * gc;
       why.push(`green-card sponsor (${certified} PERM certified)`);
     } else if (certified > 0) {
-      s += 2 * w;
+      s += 2 * gc;
       why.push(`some PERM history (${certified} certified)`);
     } else if (c.sponsorFilings) {
-      s -= 4 * w;
+      s -= 4 * gc;
       why.push("no PERM cases on record: ask about green card timing");
     }
+    if (fam && fam.name !== "other") {
+      if (fam.certified >= 3) {
+        s += 2 * gc;
+        why.push(`${fam.certified} PERM certified for ${fam.name} roles`);
+      } else if (certified >= 10 && fam.cases === 0) why.push(`PERM history, but none for ${fam.name} roles`);
+    }
+  }
+  const tg = c.tags;
+  if (tg.travelPct !== null && p.max_travel !== void 0 && tg.travelPct > p.max_travel) {
+    s -= 10;
+    why.push(`travel ${tg.travelPct}% (over your ${p.max_travel}%)`);
+  }
+  if (tg.officeDays !== null && p.max_office_days !== void 0 && tg.officeDays > p.max_office_days) {
+    s -= 6;
+    why.push(`${tg.officeDays} office days a week (over your ${p.max_office_days})`);
+  }
+  if (tg.quota && p.avoid_quota) {
+    s -= 10;
+    why.push("mentions quota or commission");
+  }
+  if (tg.dataPlumbing !== null && tg.dataPlumbing >= 0.6 && p.avoid_data_plumbing) {
+    s -= 6;
+    why.push(`mostly data plumbing (${Math.round(tg.dataPlumbing * 100)}% of the work words)`);
   }
   if (p.companies?.prefer?.some((x) => normalizeCompanyName(x) === normalizeCompanyName(c.company))) {
     s += 15;
@@ -10668,7 +10910,18 @@ function prescore(c, p) {
   return { score: Math.round(s), why };
 }
 var emptyDropped = () => ({ seen: 0, country: 0, title: 0, avoid: 0, gate: 0, pay: 0, sponsor: 0, remote: 0, old: 0, duplicate: 0 });
+var gcWeight = 0;
+var gcNote = null;
 function context(p, days) {
+  const gc = p.green_card ?? (p.needs_sponsorship ? "normal" : "off");
+  gcWeight = gc === "important" ? 2 : gc === "normal" ? 1 : 0;
+  const im = readYaml(join3(meDir, "immigration.yaml"));
+  const approved = im?.green_card?.i140_approved || im?.niw?.approved_on || (im?.niw?.status === "approved" ? "yes" : null);
+  gcNote = null;
+  if (approved && gcWeight) {
+    gcWeight /= 2;
+    gcNote = "an I-140 is approved, so the priority date carries over: PERM records count half";
+  }
   return {
     p,
     days,
@@ -10702,7 +10955,8 @@ function consider(ctx, seen, j, company, source, c0, now, reposts) {
   if (p.remote === "required" && j.remoteType !== "remote") return { drop: "remote" };
   if (j.postedAt && (now.getTime() - Date.parse(j.postedAt)) / 864e5 > Math.max(days, 1) + 30) return { drop: "old" };
   if (j.pay?.max && p.pay?.base_min && (j.pay.currency ?? p.pay.currency) === (p.pay.currency ?? "USD") && j.pay.max < p.pay.base_min * 0.9) return { drop: "pay" };
-  const text = j.descriptionText ?? "";
+  const guarded = j.descriptionText ? guardPosting(j.descriptionText) : null;
+  const text = guarded?.text ?? j.descriptionText ?? "";
   const gates = [eligibilityGate(postingSignals(text), status)];
   if (declared.length) gates.push(languageGate(text, declared));
   const verdict = gates.some((g) => g.verdict === "FAIL") ? "FAIL" : gates.some((g) => g.verdict === "FLAG") ? "FLAG" : "PASS";
@@ -10711,9 +10965,14 @@ function consider(ctx, seen, j, company, source, c0, now, reposts) {
     seen[key] = { first: now.toISOString(), status: "gate-fail", note: notes.join(" | ").slice(0, 300), title: j.title, company, url: j.applyUrl, last: now.toISOString(), n: 1, posted: j.postedAt };
     return { drop: "gate" };
   }
-  const filings = country === "US" || !country ? sponsorFilings(company, "US") : sponsorFilings(company, country);
-  if (p.needs_sponsorship && (p.min_sponsor_filings ?? 0) > 0 && filings !== null && filings < (p.min_sponsor_filings ?? 0) && (country ?? "US") === "US") return { drop: "sponsor" };
-  const perm = (country ?? "US") === "US" ? permRecord(company) : null;
+  const sp = sponsorLookup(company, country && country !== "US" ? country : "US");
+  const filings = sp ? sp.filings : null;
+  if (p.needs_sponsorship && (country ?? "US") === "US" && sp) {
+    if (sp.matched && (p.min_sponsor_filings ?? 0) > 0 && sp.filings < (p.min_sponsor_filings ?? 0)) return { drop: "sponsor" };
+    if (!sp.matched && p.drop_unknown_sponsors) return { drop: "sponsor" };
+  }
+  const kind = roleKind(j.title);
+  const perm = (country ?? "US") === "US" ? permRecord(company, kind) : null;
   const base = {
     key,
     title: j.title,
@@ -10726,12 +10985,18 @@ function consider(ctx, seen, j, company, source, c0, now, reposts) {
     pay: j.pay,
     source,
     sponsorFilings: filings,
+    sponsorMatched: sp ? sp.matched : null,
+    sponsorVia: sp?.via ?? null,
     perm,
+    kind,
+    tags: roleTags(text),
     gates: { verdict, notes },
-    description: text.slice(0, 6e3)
+    description: text.slice(0, 6e3),
+    integrity: guarded && guarded.report.level === "alarm" ? guarded.report.verdict : null
   };
   const { score, why } = prescore(base, p);
-  return { candidate: { ...base, prescore: score, why } };
+  if (base.integrity) why.unshift(`posting has hidden text aimed at AI (${base.integrity}): read it yourself before applying`);
+  return { candidate: { ...base, prescore: base.integrity ? score - 15 : score, why } };
 }
 async function run() {
   const p = readYaml(join3(meDir, "preferences.yaml"));
@@ -10751,20 +11016,25 @@ async function run() {
     const boards = [...readCsv(join3(ROOT, "data", "companies.csv")), ...readCsv(join3(meDir, "companies.csv"))].filter((b) => b.ats_vendor && b.ats_board);
     let i = 0, ok = 0, failed = 0;
     const failures = [];
+    const status = readJson(statePath("board-status.json"), {});
+    const at = now.toISOString();
     const worker = async () => {
       while (i < boards.length) {
         const b = boards[i++];
         try {
           const r = await fetchAny({ vendor: b.ats_vendor, board: b.ats_board }, { fetcher: f, maxDetails: 40 });
           for (const j of r.jobs) raw.push({ job: j, company: b.name, source: b.ats_vendor, country: inferCountry(j.locationText) });
+          recordStatus(status, b.ats_vendor, b.ats_board, true, r.jobs.length, null, at);
           ok++;
         } catch (e) {
           failed++;
           failures.push(`${b.name} (${b.ats_vendor}): ${reason(e)}`);
+          recordStatus(status, b.ats_vendor, b.ats_board, false, 0, reason(e), at);
         }
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));
+    writeJson(statePath("board-status.json"), status);
     log.push(`boards: ${ok} read, ${failed} failed, of ${boards.length}`);
     for (const x of failures.slice(0, 25)) log.push(`  ${x}`);
     if (failures.length > 25) log.push(`  \u2026and ${failures.length - 25} more`);
@@ -10837,7 +11107,8 @@ async function referrals() {
     return out({ wrote: store, contacts: merged.length, companies: companies.size, warnings });
   }
   if (sub === "match") {
-    const contacts = readJson(store, []);
+    const history = readCsv(join3(meDir, "network", "email_history.csv")).map((r) => ({ email: r.email ?? "", name: r.name, sent: Number(r.sent) || 0, received: Number(r.received) || 0, last: r.last || null }));
+    const contacts = applyEmailHistory(readJson(store, []), history);
     if (!contacts.length) {
       console.error(`No contacts yet: scout referrals import --linkedin Connections.csv (see /referrals).`);
       process.exit(2);
@@ -10927,8 +11198,85 @@ async function alerts() {
   saveSeen(seen);
   out({ wrote: path, emails: files.length, jobs: parsed.length, unique: unique.length, kept: candidates.length, matchedToEmployer: candidates.filter((c) => c.matched).length, dropped });
 }
+function coverageCompanies() {
+  const byName = /* @__PURE__ */ new Map();
+  for (const b of [...readCsv(join3(ROOT, "data", "companies.csv")), ...readCsv(join3(meDir, "companies.csv"))])
+    byName.set(normalizeCompanyName(b.name), { name: b.name, vendor: b.ats_vendor || null, board: b.ats_board || null, domain: b.domain || null, tier: null, watch: false });
+  const wl = readYaml(join3(meDir, "watchlist.yaml"));
+  for (const c of wl?.companies ?? []) {
+    const [vendor, ...rest2] = (c.board ?? "").split(":");
+    const k = normalizeCompanyName(c.name);
+    const prev = byName.get(k);
+    byName.set(k, { name: c.name, vendor: vendor || prev?.vendor || null, board: rest2.join(":") || prev?.board || null, domain: prev?.domain ?? null, tier: c.tier ?? null, watch: true });
+  }
+  return [...byName.values()];
+}
+async function coverage() {
+  const status = readJson(statePath("board-status.json"), {});
+  let companies = coverageCompanies();
+  if (has("probe")) {
+    const f = politeFetch(baseFetch);
+    const at = (/* @__PURE__ */ new Date()).toISOString();
+    for (const c of companies.filter((x) => x.vendor && x.board && (x.watch || has("all")))) {
+      try {
+        const r = await fetchAny({ vendor: c.vendor, board: c.board }, { fetcher: f, maxPages: 1, maxDetails: 0 });
+        recordStatus(status, c.vendor, c.board, true, r.jobs.length, null, at);
+      } catch (e) {
+        recordStatus(status, c.vendor, c.board, false, 0, reason(e), at);
+      }
+    }
+    writeJson(statePath("board-status.json"), status);
+  }
+  if (!has("all")) companies = companies.filter((c) => c.watch || c.vendor && c.board && status[`${c.vendor}:${c.board}`]?.ok === false);
+  const rows = coverageRows(companies, status);
+  writeJson(statePath("coverage.json"), { generated: (/* @__PURE__ */ new Date()).toISOString(), rows });
+  if (has("json")) return out(rows);
+  console.log(coverageMarkdown(rows));
+}
+async function recheck() {
+  const csv = join3(meDir, "state", "applications.csv");
+  const active = /* @__PURE__ */ new Set(["Shortlisted", "Drafting", "Ready to apply", "Applied", "Recruiter screen", "Interviewing"]);
+  const rows = readCsv(csv).filter((r) => active.has(r.Status ?? "") && r["Posting URL"]).map((r) => ({ key: r.Key, company: r.Company, role: r.Role, status: r.Status, url: r["Posting URL"] }));
+  const companies = coverageCompanies();
+  const f = politeFetch(baseFetch);
+  const results = [];
+  const cache2 = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    const c = companies.find((x) => companyMatches(x.name, r.company) && x.vendor && x.board);
+    if (!c) {
+      results.push({ key: r.key, company: r.company, role: r.role, status: r.status, state: "unknown", note: "no readable board for this company" });
+      continue;
+    }
+    const k = `${c.vendor}:${c.board}`;
+    if (!cache2.has(k)) {
+      try {
+        const x = await fetchAny({ vendor: c.vendor, board: c.board }, { fetcher: f, maxDetails: 0 });
+        cache2.set(k, { jobs: x.jobs, complete: x.complete !== false });
+      } catch {
+        cache2.set(k, null);
+      }
+    }
+    const got = cache2.get(k);
+    results.push(got ? recheckRole(r, got.jobs, got.complete) : { key: r.key, company: r.company, role: r.role, status: r.status, state: "unknown", note: "couldn't read the board this time" });
+  }
+  const path = statePath(`recheck-${today()}.json`);
+  writeJson(path, { generated: (/* @__PURE__ */ new Date()).toISOString(), checked: results.length, results });
+  out({
+    wrote: path,
+    checked: results.length,
+    closed: results.filter((x) => x.state === "closed").length,
+    reposted: results.filter((x) => x.state === "reposted").length,
+    changes: results.filter((x) => x.state === "closed" || x.state === "reposted")
+  });
+}
 async function main() {
   if (cmd === "run") return run();
+  if (cmd === "coverage") return coverage();
+  if (cmd === "tags") {
+    const src = positional[0] && positional[0] !== "-" ? readFileSync3(positional[0], "utf8") : readFileSync3(0, "utf8");
+    return out({ kind: flag("title") ? roleKind(flag("title")) : null, ...roleTags(guardPosting(src).text) });
+  }
+  if (cmd === "recheck") return recheck();
   if (cmd === "board") {
     const [vendor, ...b] = (positional[0] ?? "").split(":");
     const r = await fetchAny({ vendor, board: b.join(":") }, { fetcher: politeFetch(baseFetch), maxPages: 2, maxDetails: 3 });
@@ -10953,7 +11301,16 @@ async function main() {
   }
   if (cmd === "sponsor") {
     const name = positional.join(" ");
-    return console.log(JSON.stringify({ employer: name, norm: normalizeCompanyName(name), filings: sponsorFilings(name, (flag("country") ?? "US").toUpperCase()) }));
+    const country = (flag("country") ?? "US").toUpperCase();
+    const sp = sponsorLookup(name, country);
+    return console.log(JSON.stringify({
+      employer: name,
+      norm: normalizeCompanyName(name),
+      filings: sp?.filings ?? null,
+      found: sp?.matched ?? null,
+      via: sp?.via ?? null,
+      perm: country === "US" ? permRecord(name, flag("kind") ?? null) : null
+    }));
   }
   if (cmd === "mark") {
     const [key, status] = positional;
@@ -11013,7 +11370,7 @@ async function main() {
       keywords
     }));
   }
-  console.error("commands: run | board | guard | fetch | sponsor | mark | watch | signals | alerts | referrals | gaps | ats   (see the header of tools/scout/src/cli.ts)");
+  console.error("commands: run | board | guard | fetch | sponsor | mark | watch | signals | alerts | referrals | gaps | ats | coverage | recheck | tags   (see the header of tools/scout/src/cli.ts)");
   process.exit(2);
 }
 main().catch((e) => {

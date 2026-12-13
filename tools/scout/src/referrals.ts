@@ -71,6 +71,26 @@ export function mergeContacts(...lists: Contact[][]): Contact[] {
   return [...by.values()];
 }
 
+/** One person's email history with the user, counted from Gmail (read-only) into me/network/email_history.csv. */
+export interface EmailHistory { email: string; name?: string; sent: number; received: number; last: string | null }
+
+/**
+ * People you've actually emailed are warmer than an old connection: fold the email history into the
+ * contacts (matched by email, else by full name). Two-way threads count most.
+ */
+export function applyEmailHistory(contacts: Contact[], history: EmailHistory[]): Contact[] {
+  const byEmail = new Map(history.filter((h) => h.email).map((h) => [h.email.toLowerCase(), h]));
+  const byName = new Map(history.filter((h) => h.name).map((h) => [h.name!.toLowerCase().trim(), h]));
+  return contacts.map((c) => {
+    const h = (c.email && byEmail.get(c.email.toLowerCase())) || byName.get(c.name.toLowerCase().trim());
+    if (!h) return c;
+    const twoWay = h.sent > 0 && h.received > 0;
+    const extra = Math.min(h.sent, 10) + Math.min(h.received, 10) + (twoWay ? 3 : 0);
+    const last = [c.lastContact, h.last].filter(Boolean).sort().pop() ?? null;
+    return { ...c, messages: c.messages + extra, lastContact: last, email: c.email ?? h.email };
+  });
+}
+
 /** Warmth for ordering: talked recently > talked once > connected long ago. 0-100. */
 export function warmth(c: Contact, now = new Date()): number {
   let s = Math.min(40, c.messages * 8);
