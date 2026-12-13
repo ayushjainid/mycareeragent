@@ -10883,9 +10883,10 @@ function prescore(c, p) {
     }
   }
   const tg = c.tags;
-  if (tg.travelPct !== null && p.max_travel !== void 0 && tg.travelPct > p.max_travel) {
+  const maxTravel = p.travel_max_pct ?? p.max_travel;
+  if (tg.travelPct !== null && maxTravel !== void 0 && tg.travelPct > maxTravel) {
     s -= 10;
-    why.push(`travel ${tg.travelPct}% (over your ${p.max_travel}%)`);
+    why.push(`travel ${tg.travelPct}% (over your ${maxTravel}%)`);
   }
   if (tg.officeDays !== null && p.max_office_days !== void 0 && tg.officeDays > p.max_office_days) {
     s -= 6;

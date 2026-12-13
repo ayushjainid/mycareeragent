@@ -142,7 +142,7 @@ def main(argv=None) -> int:
         r = load_recipe(a.me, a.family)
         out = a.out or bases_dir(a.me) / f"{a.family}.cv.yaml"
         out.write_text(yaml.safe_dump(build(cv, r), sort_keys=False, allow_unicode=True, width=120))
-        print(f"{out}\nRender: python tools/cv/render.py {out} --format docx")
+        print(f"{out}\nRender: python3 tools/cv/render.py {out} --out out/base-{a.family} --formats docx,pdf")
         for i in check(cv, r):
             print(f"- {i}")
     elif a.cmd == "check":

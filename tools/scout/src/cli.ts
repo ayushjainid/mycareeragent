@@ -52,7 +52,7 @@ interface Prefs {
   /** How much a US employer's green-card (PERM) record should count: important | normal | off. */
   green_card?: "important" | "normal" | "off";
   /** Role-shape limits: most travel (%), most office days a week, and work to avoid. Over a limit = a penalty and a note, not a drop. */
-  max_travel?: number; max_office_days?: number; avoid_quota?: boolean; avoid_data_plumbing?: boolean;
+  travel_max_pct?: number; max_travel?: number; max_office_days?: number; avoid_quota?: boolean; avoid_data_plumbing?: boolean;
   /** Drop companies with no sponsor record under any known name (default: keep them, flagged "no record found"). */
   drop_unknown_sponsors?: boolean;
 }
@@ -105,7 +105,8 @@ function prescore(c: Omit<Candidate, "prescore" | "why">, p: Prefs): { score: nu
     }
   }
   const tg = c.tags;
-  if (tg.travelPct !== null && p.max_travel !== undefined && tg.travelPct > p.max_travel) { s -= 10; why.push(`travel ${tg.travelPct}% (over your ${p.max_travel}%)`); }
+  const maxTravel = p.travel_max_pct ?? p.max_travel;
+  if (tg.travelPct !== null && maxTravel !== undefined && tg.travelPct > maxTravel) { s -= 10; why.push(`travel ${tg.travelPct}% (over your ${maxTravel}%)`); }
   if (tg.officeDays !== null && p.max_office_days !== undefined && tg.officeDays > p.max_office_days) { s -= 6; why.push(`${tg.officeDays} office days a week (over your ${p.max_office_days})`); }
   if (tg.quota && p.avoid_quota) { s -= 10; why.push("mentions quota or commission"); }
   if (tg.dataPlumbing !== null && tg.dataPlumbing >= 0.6 && p.avoid_data_plumbing) { s -= 6; why.push(`mostly data plumbing (${Math.round(tg.dataPlumbing * 100)}% of the work words)`); }

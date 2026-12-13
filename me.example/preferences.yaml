@@ -10,7 +10,7 @@ exclude_titles: [intern, junior, sales, recruiter]
 countries: [US]             # any of US, GB, IE, CA, IT
 cities: []                  # empty means anywhere in those countries
 remote: preferred           # required | preferred | any | onsite-ok
-travel_max_pct: 40
+travel_max_pct: 40          # % travel you'll accept; more is a penalty and a note in /rank
 
 pay:
   currency: USD
@@ -19,7 +19,6 @@ pay:
 
 needs_sponsorship: true     # true hides roles whose posting excludes visa holders
 min_sponsor_filings: 1      # US: employer must have filed at least this many H-1B petitions (0 to disable)
-max_travel: 40              # % travel you'll accept; more is a penalty and a note in /rank
 max_office_days: 5          # office days a week you'll accept
 avoid_quota: true           # roles that carry a sales quota rank lower
 avoid_data_plumbing: false  # roles that are mostly ETL / migrations rank lower

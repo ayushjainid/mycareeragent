@@ -211,7 +211,8 @@ def build(me: Path, today: date, only: str | None = None) -> dict:
     im, off = im or {}, off or {}
     timing = {**PERM_TIMING, **(im.get("perm_timing") or {})}
     current = off.get("current") or {}
-    offers = [o for o in off.get("offers") or [] if not only or (o.get("company") or "").lower() == only.lower()]
+    offers = [o for o in off.get("offers") or [] if (o.get("status") or "open") in ("open", "accepted")
+              and (not only or (o.get("company") or "").lower() == only.lower())]
     return {"today": str(today), "timing_months": timing, "stay": plan_stay(im, today, timing),
             "offers": [plan_offer(o, im, current, today, timing) for o in offers],
             "missing": [k for k, v in (("h1b.first_start", (im.get("h1b") or {}).get("first_start")),

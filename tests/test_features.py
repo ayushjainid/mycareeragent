@@ -105,6 +105,9 @@ def test_offer_value_and_compare():
                                                                      "private": True, "liquidity_discount_pct": 50}})
     assert o["years"][0] == 100000 + 1250
     doc = yaml.safe_load((ROOT / "me.example" / "offers.yaml").read_text())
+    assert offers.compare(doc)["offers"] == []  # the template's sample offer is ignored
+    for x in doc["offers"]:
+        x["status"] = "open"
     res = offers.compare(doc)
     assert res["offers"][0]["vs_current_year1"] is not None and "4-yr avg" in offers.table(res)
 

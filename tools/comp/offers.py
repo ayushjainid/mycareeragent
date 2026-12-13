@@ -106,7 +106,7 @@ def bench(company: str, title: str) -> dict:
 
 
 def compare(doc: dict) -> dict:
-    rows = [value(o) for o in doc.get("offers") or []]
+    rows = [value(o) for o in doc.get("offers") or [] if (o.get("status") or "open") != "example"]
     cur = value(doc["current"]) if doc.get("current") else None
     target = _f((doc.get("target") or {}).get("total"))
     for r in rows:

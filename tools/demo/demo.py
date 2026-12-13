@@ -40,7 +40,7 @@ def build(dest: Path, today: date | None = None) -> Path:
         shutil.rmtree(me)
     shutil.copytree(ROOT / "me.example", me)
     prefs = yaml.safe_load((me / "preferences.yaml").read_text()) or {}
-    prefs.update({"min_sponsor_filings": 0, "max_travel": 40, "avoid_quota": True})
+    prefs.update({"min_sponsor_filings": 0, "travel_max_pct": 40, "avoid_quota": True})
     (me / "preferences.yaml").write_text(yaml.safe_dump(prefs, sort_keys=False))
     csvp = me / "state" / "applications.csv"
     csvp.parent.mkdir(parents=True, exist_ok=True)
